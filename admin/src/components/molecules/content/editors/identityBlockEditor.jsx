@@ -9,6 +9,7 @@ import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 import { RemoveButton } from "../../removeButton";
+import { SectionChanges } from "../sectionChanges";
 
 export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const valuesChanges = useListChanges("values", data.values, onChange);
@@ -45,6 +46,7 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["missionTitle", "missionText", "visionTitle", "visionText"]} label="Misión y visión" />
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4 md:grid-cols-2">
         <div className="grid grid-cols-1 gap-3">
           <Field
@@ -84,7 +86,10 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Title level="h4" text="Valores institucionales (1 a 8)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Valores institucionales (1 a 8)" />
+            <SectionChanges fields={["values", "valuesIntro"]} />
+          </div>
           <AddItemButton
             label="Añadir valor"
             count={data.values.length}

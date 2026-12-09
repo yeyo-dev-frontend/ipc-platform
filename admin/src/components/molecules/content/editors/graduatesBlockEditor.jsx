@@ -11,6 +11,7 @@ import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 import { RemoveButton } from "../../removeButton";
+import { SectionChanges } from "../sectionChanges";
 
 export function GraduatesBlockEditor({
   data,
@@ -50,6 +51,7 @@ export function GraduatesBlockEditor({
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["intro"]} label="Texto de introducción" />
       <TextareaField
         label="Descripción introductoria de Egresados destacados"
         rows={2}
@@ -62,7 +64,10 @@ export function GraduatesBlockEditor({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Title level="h4" text="Perfiles destacados (1 a 20)" />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Title level="h4" text="Perfiles destacados (1 a 20)" />
+          <SectionChanges fields={["items"]} />
+        </div>
         <AddItemButton
           label="Añadir egresado"
           count={data.items.length}

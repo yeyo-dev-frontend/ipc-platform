@@ -2,6 +2,7 @@ import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
 import { Field } from "../../field";
+import { SectionChanges } from "../sectionChanges";
 
 export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const setField = (name) => (event) => {
@@ -13,7 +14,10 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
     <div className="grid grid-cols-1 gap-6">
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
-          <Title level="h4" text="Sede y horarios de atención" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Sede y horarios de atención" />
+            <SectionChanges fields={["address", "mapsUrl", "headerSchedule", "shiftsLabel", "scheduleDays", "scheduleHours"]} />
+          </div>
           <Paragraph
             size="sm"
             text="Se muestran en la barra superior y en el pie de página."
@@ -69,7 +73,10 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
-          <Title level="h4" text="Canales de contacto y Q10" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Canales de contacto y Q10" />
+            <SectionChanges fields={["phone", "whatsappNumber", "email", "q10Url"]} />
+          </div>
           <Paragraph
             size="sm"
             text="WhatsApp se usa en el botón flotante y en el pie de página."
@@ -114,7 +121,10 @@ export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div>
-          <Title level="h4" text="Redes sociales" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Redes sociales" />
+            <SectionChanges fields={["facebookUrl", "instagramUrl", "tiktokUrl"]} />
+          </div>
           <Paragraph
             size="sm"
             text="Deja vacío cualquier enlace que no desees mostrar en el pie de página."

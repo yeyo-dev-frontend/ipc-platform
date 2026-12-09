@@ -1,3 +1,4 @@
+import { SectionChanges } from "../sectionChanges";
 import { Fragment } from "react";
 import {
   AGREEMENT_ICON_OPTIONS,
@@ -53,7 +54,10 @@ export function AgreementsBlockEditor({
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Title level="h4" text="Convenios e instituciones aliadas (1 a 12)" />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Title level="h4" text="Convenios e instituciones aliadas (1 a 12)" />
+          <SectionChanges fields={["items"]} />
+        </div>
         <AddItemButton
           label="Añadir convenio"
           count={data.items.length}

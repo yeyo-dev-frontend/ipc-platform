@@ -15,6 +15,7 @@ import { StatusBanner } from "../../molecules/statusBanner";
 import { StickyActionBar } from "../../molecules/stickyActionBar";
 import { useFeedback } from "../../../context/feedbackContext";
 import { ContentLiveContext } from "../../../context/contentLiveContext";
+import { DraftSectionsContext } from "../../../context/draftSectionsContext";
 import { describeChanges, liveContentData } from "../../../helpers/contentChanges";
 
 function careerBadge(career) {
@@ -182,12 +183,21 @@ export function CareersPanel() {
         {tab === "edit" && (
           <div className="space-y-5 rounded-xl border border-line bg-card p-4 sm:p-5">
             <ContentLiveContext.Provider value={live}>
-              <CareerEditor
-                data={manager.draft}
-                onChange={manager.updateDraft}
-                fieldErrors={manager.fieldErrors}
-                disabled={manager.busy}
-              />
+              <DraftSectionsContext.Provider
+                value={{
+                  live,
+                  data: manager.draft,
+                  onChange: manager.updateDraft,
+                  disabled: manager.busy,
+                }}
+              >
+                <CareerEditor
+                  data={manager.draft}
+                  onChange={manager.updateDraft}
+                  fieldErrors={manager.fieldErrors}
+                  disabled={manager.busy}
+                />
+              </DraftSectionsContext.Provider>
             </ContentLiveContext.Provider>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5">

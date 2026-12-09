@@ -12,6 +12,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { SectionChanges } from "../sectionChanges";
 
 const MAX_SLIDES = 6;
 
@@ -23,6 +24,7 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["eyebrow", "title"]} label="Frase y título" />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Field
           label="Frase destacada"
@@ -48,7 +50,10 @@ export function HeroBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Title level="h4" text={`Fotos del carrusel (1 a ${MAX_SLIDES})`} />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text={`Fotos del carrusel (1 a ${MAX_SLIDES})`} />
+            <SectionChanges fields={["slides"]} />
+          </div>
           <Paragraph
             size="sm"
             text="Usa fotos horizontales con espacio libre a la izquierda: ahí va el texto sobre un degradado oscuro. Se recortan al ancho de la pantalla."

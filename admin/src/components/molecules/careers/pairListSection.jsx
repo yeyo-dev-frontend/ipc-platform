@@ -38,6 +38,7 @@ export function PairListSection({
 
   return (
     <EditorSection
+      fields={[fieldPrefix]}
       title={title}
       addLabel={addLabel}
       onAdd={add}

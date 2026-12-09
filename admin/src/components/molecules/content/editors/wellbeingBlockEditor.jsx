@@ -1,3 +1,4 @@
+import { SectionChanges } from "../sectionChanges";
 import { Fragment } from "react";
 import {
   fieldErrorFor,
@@ -52,6 +53,7 @@ export function WellbeingBlockEditor({
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["title", "intro"]} label="Textos de introducción" />
       <div className="grid grid-cols-1 gap-4">
         <Field
           label="Título de la sección"
@@ -76,7 +78,10 @@ export function WellbeingBlockEditor({
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Title level="h4" text="Pilares de bienestar (1 a 9)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Pilares de bienestar (1 a 9)" />
+            <SectionChanges fields={["items"]} />
+          </div>
           <AddItemButton
             label="Añadir pilar"
             count={data.items.length}

@@ -1,3 +1,4 @@
+import { SectionChanges } from "../sectionChanges";
 import { Fragment } from "react";
 import {
   ALUMNI_STAT_ICON_OPTIONS,
@@ -49,7 +50,10 @@ export function AlumniStatsBlockEditor({
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Title level="h4" text="Indicadores de egresados (1 a 6)" />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Title level="h4" text="Indicadores de egresados (1 a 6)" />
+          <SectionChanges fields={["items"]} />
+        </div>
         <AddItemButton
           label="Añadir indicador"
           count={data.items.length}

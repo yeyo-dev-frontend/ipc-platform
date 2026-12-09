@@ -12,6 +12,7 @@ import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 import { RemoveButton } from "../../removeButton";
+import { SectionChanges } from "../sectionChanges";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const membersChanges = useListChanges("members", data.members, onChange);
@@ -61,6 +62,7 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["intro"]} label="Texto de introducción" />
       <TextareaField
         label="Descripción introductoria de Nuestro equipo"
         rows={2}
@@ -74,7 +76,10 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Title level="h4" text="Plana directiva y docente (1 a 24)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Plana directiva y docente (1 a 24)" />
+            <SectionChanges fields={["members"]} />
+          </div>
           <Paragraph
             size="sm"
             text="Puedes subir cada foto desde el equipo (arrastrando o con Ctrl+V), reutilizarla desde Biblioteca o pegar un enlace HTTPS."

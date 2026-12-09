@@ -1,3 +1,4 @@
+import { SectionChanges } from "../sectionChanges";
 import { Fragment } from "react";
 import {
   fieldErrorFor,
@@ -47,6 +48,7 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["intro"]} label="Texto de introducción" />
       <TextareaField
         label="Introducción de Nuestro inicio"
         rows={3}
@@ -60,7 +62,10 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Title level="h4" text="Hitos de la línea de tiempo (1 a 6)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Hitos de la línea de tiempo (1 a 6)" />
+            <SectionChanges fields={["milestones"]} />
+          </div>
           <AddItemButton
             label="Añadir hito"
             count={data.milestones.length}

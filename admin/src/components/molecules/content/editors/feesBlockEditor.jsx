@@ -9,6 +9,7 @@ import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 import { RemoveButton } from "../../removeButton";
+import { SectionChanges } from "../sectionChanges";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const itemsChanges = useListChanges("items", data.items, onChange);
@@ -45,6 +46,7 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["sectionTitle", "homeCardTitle", "currency"]} label="Títulos y moneda" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Field
           label="Título en portada de Admisión"
@@ -72,7 +74,10 @@ export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
       <section className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <Title level="h4" text="Conceptos e importes (1 a 6)" />
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <Title level="h4" text="Conceptos e importes (1 a 6)" />
+              <SectionChanges fields={["items", "footnote"]} />
+            </div>
             <Paragraph
               size="sm"
               text="Ingresa montos enteros en soles sin decimales."

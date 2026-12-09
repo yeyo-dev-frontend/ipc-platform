@@ -30,6 +30,7 @@ export function CurriculumCyclesSection({
 
   return (
     <EditorSection
+      fields={["curriculumCycles"]}
       title="Ciclos académicos y cursos (opcional, 0 a 8)"
       addLabel="Añadir ciclo"
       onAdd={add}

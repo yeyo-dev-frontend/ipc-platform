@@ -13,6 +13,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { SectionChanges } from "../sectionChanges";
 
 const MIN_ITEMS = 7;
 const MAX_ITEMS = 14;
@@ -28,6 +29,7 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["title", "intro", "note"]} label="Textos de introducción" />
       <Field
         label="Título de la sección"
         value={data.title}
@@ -59,7 +61,10 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Title level="h4" text={`Espacios (${MIN_ITEMS} a ${MAX_ITEMS})`} />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text={`Espacios (${MIN_ITEMS} a ${MAX_ITEMS})`} />
+            <SectionChanges fields={["items"]} />
+          </div>
           <Paragraph
             size="sm"
             text={`Los ${MOSAIC_CELLS} primeros forman el mosaico (el 1.º es la foto grande); el visor muestra todos. Las categorías se listan debajo sin repetirse.`}

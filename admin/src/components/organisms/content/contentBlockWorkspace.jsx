@@ -6,6 +6,7 @@ import {
   FiRotateCcw,
 } from "react-icons/fi";
 import { ContentLiveContext } from "../../../context/contentLiveContext";
+import { DraftSectionsContext } from "../../../context/draftSectionsContext";
 import {
   countChanges,
   describeChanges,
@@ -216,12 +217,16 @@ export function ContentBlockWorkspace({
 
           <div ref={editorRef} className="space-y-5">
             <ContentLiveContext.Provider value={live}>
-              <Editor
-                data={draft}
-                onChange={onDraftChange}
-                fieldErrors={fieldErrors}
-                disabled={busy}
-              />
+              <DraftSectionsContext.Provider
+                value={{ live, data: draft, onChange: onDraftChange, disabled: busy }}
+              >
+                <Editor
+                  data={draft}
+                  onChange={onDraftChange}
+                  fieldErrors={fieldErrors}
+                  disabled={busy}
+                />
+              </DraftSectionsContext.Provider>
             </ContentLiveContext.Provider>
           </div>
 

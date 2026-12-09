@@ -1,3 +1,4 @@
+import { SectionChanges } from "../sectionChanges";
 import { Fragment } from "react";
 import {
   fieldErrorFor,
@@ -30,6 +31,7 @@ export function StatsBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-4">
+      <SectionChanges fields={["items"]} />
       <Paragraph
         size="sm"
         text="El diseño reserva exactamente 3 indicadores institucionales para mantener el equilibrio visual en Inicio y Vida estudiantil."

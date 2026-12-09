@@ -16,7 +16,18 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <EditorSection title="Datos generales y portada">
+      <EditorSection
+        title="Datos generales y portada"
+        fields={[
+          "coverImageUrl",
+          "coverImageCrop",
+          "title",
+          "degreeTitle",
+          "duration",
+          "modality",
+          "shortSummary",
+        ]}
+      >
         <InlineImagePicker
           label="Imagen de portada de la carrera (opcional)"
           value={data.coverImageUrl || ""}
@@ -107,6 +118,7 @@ export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
       />
 
       <EditorSection
+        fields={["workplaces"]}
         title="Campo laboral / ámbitos (1 a 10)"
         addLabel="Añadir ámbito"
         addDisabled={disabled || data.workplaces.length >= 10}

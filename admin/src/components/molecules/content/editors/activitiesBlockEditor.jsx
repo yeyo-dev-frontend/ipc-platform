@@ -13,6 +13,7 @@ import { AddItemButton } from "../../addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
+import { SectionChanges } from "../sectionChanges";
 
 const MIN_ITEMS = 3;
 const MAX_ITEMS = 12;
@@ -25,6 +26,7 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
 
   return (
     <div className="grid grid-cols-1 gap-6">
+      <SectionChanges fields={["title"]} label="Textos de introducción" />
       <Field
         label="Título de la sección"
         value={data.title}
@@ -38,7 +40,10 @@ export function ActivitiesBlockEditor({ data, onChange, fieldErrors, disabled })
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Title level="h4" text={`Actividades (${MIN_ITEMS} a ${MAX_ITEMS})`} />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text={`Actividades (${MIN_ITEMS} a ${MAX_ITEMS})`} />
+            <SectionChanges fields={["items"]} />
+          </div>
           <Paragraph
             size="sm"
             text="Cada tarjeta del carrusel lleva una foto, un título y una descripción breve. En escritorio se ven 3 a la vez."

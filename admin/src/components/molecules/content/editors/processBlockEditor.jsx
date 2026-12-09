@@ -9,6 +9,7 @@ import { useListChanges } from "../../../../hooks/useListChanges";
 import { ItemChangeBadge, RemovedItems } from "../itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 import { RemoveButton } from "../../removeButton";
+import { SectionChanges } from "../sectionChanges";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const shiftsChanges = useListChanges("shifts", data.shifts, onChange);
@@ -50,7 +51,10 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
     <div className="grid grid-cols-1 gap-6">
       <section ref={requirementsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Title level="h4" text="Requisitos para postular (1 a 10)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Requisitos para postular (1 a 10)" />
+            <SectionChanges fields={["requirements"]} />
+          </div>
           <AddItemButton
             label="Añadir requisito"
             count={data.requirements.length}
@@ -94,7 +98,10 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
 
       <section ref={stepsListRef} className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Title level="h4" text="Pasos del proceso (1 a 6)" />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Title level="h4" text="Pasos del proceso (1 a 6)" />
+            <SectionChanges fields={["steps"]} />
+          </div>
           <AddItemButton
             label="Añadir paso"
             count={data.steps.length}
@@ -150,7 +157,10 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
       </section>
 
       <section className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4">
-        <Title level="h4" text="Modalidad y turnos" />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Title level="h4" text="Modalidad y turnos" />
+          <SectionChanges fields={["modality", "modalityDescription", "shifts"]} />
+        </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Modalidad"
