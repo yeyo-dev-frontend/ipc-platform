@@ -10,13 +10,19 @@ import { Title } from "../../atoms/titles";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { createEvent, editEvent } from "../../../services/events";
 
-import { useDraftGuard } from "../../../context/unsavedChangesContext";
 import {
+  useDraftGuard,
+  useUnsavedChanges,
+} from "../../../context/unsavedChangesContext";
+import {
+  cleanHighlights,
   normalizeEventErrors,
   validateEventForm,
   focusEventError,
   EVENT_DESCRIPTION_MAX,
+  EVENT_HIGHLIGHTS_MAX,
 } from "../../../helpers/eventFormErrors";
+import { StringListEditor } from "../../molecules/careers/stringListEditor";
 import {
   fromLimaInputValue,
   toLimaInputValue,
@@ -28,22 +34,37 @@ const TRACKED_FIELDS = [
   "endsAt",
   "location",
   "description",
-  "highlights",
   "featured",
 ];
 
-function buildFormSnapshot(form, currentImage) {
+function buildFormSnapshot(form, currentImage, highlights) {
   const fields = [...new FormData(form)].filter(([name]) =>
     TRACKED_FIELDS.includes(name),
   );
   return JSON.stringify({
     fields,
+    highlights: cleanHighlights(highlights),
     url: currentImage.url,
     crop: currentImage.crop ?? { x: 50, y: 50, zoom: 1 },
   });
 }
 
-export function EventForm({ event: original, inline = false, onSaved, onCancel }) {
+// Valores actuales del formulario para la vista previa.
+function readValues(form, image, highlights) {
+  const fields = new FormData(form);
+  return {
+    title: String(fields.get("title") ?? ""),
+    location: String(fields.get("location") ?? ""),
+    description: String(fields.get("description") ?? ""),
+    startsAt: String(fields.get("startsAt") ?? form.elements.namedItem("startsAt")?.value ?? ""),
+    endsAt: String(fields.get("endsAt") ?? form.elements.namedItem("endsAt")?.value ?? ""),
+    featured: fields.get("featured") === "on",
+    highlights: cleanHighlights(highlights),
+    image,
+  };
+}
+
+export function EventForm({ event: original, onSaved, onCancel, onValuesChange }) {
   // En un evento publicado se edita una copia: lo publicado más los cambios
   // pendientes. La web no cambia hasta «Publicar cambios».
   const isPublished = Boolean(original?.published);
@@ -53,25 +74,36 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
     file: null,
     crop: event?.imageCrop ?? { x: 50, y: 50, zoom: 1 },
   });
+  const [highlights, setHighlights] = useState(() =>
+    event?.highlights?.length ? [...event.highlights] : [""],
+  );
   const formRef = useRef(null);
   const initialImageRef = useRef(image);
+  const initialHighlightsRef = useRef(highlights);
+  const { allowNextNavigation } = useUnsavedChanges();
   const initialSnapshot = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const confirmExit = useDraftGuard(dirty, busy);
-  function trackChanges(nextImage = image) {
-    const snapshot = buildFormSnapshot(formRef.current, nextImage);
+  function trackChanges(nextImage = image, nextHighlights = highlights) {
+    const snapshot = buildFormSnapshot(formRef.current, nextImage, nextHighlights);
     initialSnapshot.current ??= snapshot;
     setDirty(Boolean(nextImage.file) || snapshot !== initialSnapshot.current);
+    onValuesChange?.(readValues(formRef.current, nextImage, nextHighlights));
   }
   useEffect(() => {
     initialSnapshot.current ??= buildFormSnapshot(
       formRef.current,
       initialImageRef.current,
+      initialHighlightsRef.current,
     );
-    formRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    onValuesChange?.(
+      readValues(formRef.current, initialImageRef.current, initialHighlightsRef.current),
+    );
+    // Solo al montar: los cambios llegan por trackChanges.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!busy && (error || Object.keys(fieldErrors).length))
@@ -82,7 +114,7 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
-    const validation = validateEventForm(e.currentTarget);
+    const validation = validateEventForm(e.currentTarget, highlights);
     setFieldErrors(validation);
     if (Object.keys(validation).length) {
       setError("Revisa los campos indicados antes de guardar.");
@@ -96,17 +128,13 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
         "endsAt",
         "location",
         "description",
-        "highlights",
         "featured",
       ].map((name) => [name, fields.get(name)]),
     );
     data.featured = data.featured === "on";
     data.imageCrop = image.crop ?? { x: 50, y: 50, zoom: 1 };
     data.imageUrl = image.url.trim() || null;
-    data.highlights = data.highlights
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
+    data.highlights = cleanHighlights(highlights);
     data.startsAt = fromLimaInputValue(
       data.startsAt,
       originalTime,
@@ -125,9 +153,12 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
         data.imageUrl = uploaded.imageUrl;
         setImage({ ...image, url: uploaded.imageUrl, file: null });
       }
-      if (original) await editEvent(original, data);
-      else await createEvent(data);
-      onSaved();
+      const saved = original
+        ? await editEvent(original, data)
+        : await createEvent(data);
+      setDirty(false);
+      allowNextNavigation();
+      onSaved(saved);
     } catch (failure) {
       setFieldErrors(normalizeEventErrors(failure.fields));
       setError(failure.message);
@@ -144,11 +175,7 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
         if (TRACKED_FIELDS.includes(event.target.name)) trackChanges();
       }}
       onSubmit={submit}
-      className={
-        inline
-          ? "grid max-w-2xl gap-4"
-          : "mt-5 grid max-w-2xl gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
-      }
+      className="grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:p-6"
     >
       <div className="border-b border-line/60 pb-3">
         <Title
@@ -231,12 +258,39 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
           }}
           disabled={busy}
         />
-        <TextareaField
-          label="Puntos destacados (hasta cuatro, uno por línea)"
-          name="highlights"
-          errorMessage={fieldErrors.highlights}
-          defaultValue={event?.highlights?.join("\n") ?? ""}
-        />
+        <fieldset className="grid gap-2.5">
+          <legend className="mb-1 font-poppins text-sm font-semibold text-ink">
+            Puntos destacados (opcional, hasta {EVENT_HIGHLIGHTS_MAX})
+          </legend>
+          <StringListEditor
+            itemLabel="Punto"
+            items={highlights}
+            maxItems={EVENT_HIGHLIGHTS_MAX}
+            fieldPrefix="highlights"
+            fieldErrors={{}}
+            disabled={busy}
+            onChange={(next) => {
+              setHighlights(next);
+              trackChanges(image, next);
+            }}
+          />
+          <Paragraph
+            size="sm"
+            text={
+              highlights.length < EVENT_HIGHLIGHTS_MAX
+                ? "Pulsa Enter al final de un punto para añadir otro."
+                : "Ya tienes los cuatro puntos posibles."
+            }
+          />
+          {fieldErrors.highlights && (
+            <Paragraph
+              role="alert"
+              size="sm"
+              variant="danger"
+              text={fieldErrors.highlights}
+            />
+          )}
+        </fieldset>
         <CheckboxField
           name="featured"
           defaultChecked={event?.featured ?? false}
@@ -268,7 +322,9 @@ export function EventForm({ event: original, inline = false, onSaved, onCancel }
             text="Cancelar"
             disabled={busy}
             onClick={async () => {
-              if (await confirmExit()) onCancel();
+              if (!(await confirmExit())) return;
+              allowNextNavigation();
+              onCancel();
             }}
           />
         </div>

@@ -16,7 +16,6 @@ import {
   inquiryNextActions,
   inquiryStatusInfo,
 } from "../../../helpers/inquiryMeta";
-import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { InquiryDetailPanel } from "./inquiryDetailPanel";
 import { InquiryQuickReplyButtons } from "./inquiryQuickReplyButtons";
@@ -54,8 +53,10 @@ export function InquiryCard({
       }`}
     >
       <div className="space-y-2.5 px-4 py-3.5 sm:px-5">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {/* Lo importante a la vista: quién escribe y cuánto lleva esperando.
+            El estado se lee en el color del borde (y en texto para lectores). */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <button
               type="button"
               onClick={() => onToggleDetail(inquiry.id)}
@@ -65,50 +66,69 @@ export function InquiryCard({
             >
               {inquiry.name}
             </button>
-            <Badge variant={statusMeta.variant} text={statusMeta.label} />
-            <Badge variant="light" text={careerLabel} />
-            <Badge variant="neutral" text={shiftLabel} />
-            <Badge
-              variant={inquiry.assignedTo ? "institutional" : "neutral"}
-              text={
-                inquiry.assignedTo ? inquiry.assignedTo.name : "Sin asignar"
-              }
-            />
+            <Paragraph
+              size="sm"
+              className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
+            >
+              <span className="inline-flex items-center gap-1.5 text-ink">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 rounded-full ${statusMeta.dot || "bg-muted/60"}`}
+                />
+                {statusMeta.label}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{careerLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>{shiftLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className={inquiry.assignedTo ? "text-ink" : ""}>
+                {inquiry.assignedTo
+                  ? `Responsable: ${inquiry.assignedTo.name}`
+                  : "Sin responsable"}
+              </span>
+              {inquiry.notesCount > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <FiMessageSquare aria-hidden="true" />
+                    {inquiry.notesCount === 1
+                      ? "1 nota"
+                      : `${inquiry.notesCount} notas`}
+                  </span>
+                </>
+              )}
+            </Paragraph>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-poppins text-xs tabular-nums">
-            {elapsed.isOverdue && (
-              <Badge variant="danger" text="Sin atender > 24 h" />
-            )}
-            {archiveInfo && (
-              <span
-                title={`Resuelta el ${formatLimaDateTime(inquiry.resolvedAt)}`}
-                className="inline-flex items-center gap-1 rounded-md border border-[#34d399]/25 bg-[#10b981]/10 px-2 py-0.5 text-[#a7f3d0]"
-              >
-                <FiArchive aria-hidden="true" />
-                {archiveInfo.archiveLabel}
-              </span>
-            )}
+          <div className="flex shrink-0 flex-col items-end gap-1 text-right font-poppins tabular-nums">
             <span
               title={`Recibida el ${exactTimestamp}`}
-              className={`inline-flex items-center gap-1 ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold ${
                 elapsed.isOverdue
-                  ? "font-semibold text-[#fca5a5]"
+                  ? "bg-[#ef4444]/15 text-[#fca5a5]"
                   : elapsed.isWarning
-                    ? "font-semibold text-[#fbbf24]"
+                    ? "bg-[#f59e0b]/12 text-[#fbbf24]"
                     : "text-muted"
               }`}
             >
               <FiClock aria-hidden="true" />
               {archiveInfo ? archiveInfo.resolvedLabel : elapsed.label}
             </span>
-            <span
-              title={`${inquiry.notesCount} nota(s) interna(s)`}
-              className="inline-flex items-center gap-1 rounded-md border border-line/80 bg-soft px-2 py-0.5 text-muted"
-            >
-              <FiMessageSquare aria-hidden="true" />
-              {inquiry.notesCount}
-            </span>
+            {elapsed.isOverdue && (
+              <span className="text-xs font-semibold text-[#fca5a5]">
+                Más de 24 h sin atender
+              </span>
+            )}
+            {archiveInfo && (
+              <span
+                title={`Resuelta el ${formatLimaDateTime(inquiry.resolvedAt)}`}
+                className="inline-flex items-center gap-1 text-xs text-[#a7f3d0]"
+              >
+                <FiArchive aria-hidden="true" />
+                {archiveInfo.archiveLabel}
+              </span>
+            )}
           </div>
         </div>
 

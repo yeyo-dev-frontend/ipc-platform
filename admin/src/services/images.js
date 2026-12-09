@@ -4,8 +4,11 @@ import { sendApiRequest } from "./authRequest";
 
 const mediaRequest = createAdminClient("admin/images");
 
-export function listImages(page = 1) {
-  return mediaRequest(`?page=${encodeURIComponent(page)}`);
+export function listImages(page = 1, { usage = "all", q = "" } = {}) {
+  const params = new URLSearchParams({ page: String(page) });
+  if (usage !== "all") params.set("usage", usage);
+  if (q) params.set("q", q);
+  return mediaRequest(`?${params}`);
 }
 
 export function uploadImage(file) {

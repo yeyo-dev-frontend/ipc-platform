@@ -14,7 +14,7 @@ const roleOptions = [
   { value: "events", text: "Eventos" },
 ];
 
-export function RegisterAdminForm({ onIssued }) {
+export function RegisterAdminForm({ onIssued, onCancel }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -42,19 +42,19 @@ export function RegisterAdminForm({ onIssued }) {
   }
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <article className="max-w-2xl rounded-xl border border-blue-light/30 bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:p-6">
       <div>
         <Title
           level="h3"
-          text="Registrar cuenta por invitación"
+          text="Invitar persona"
           className="mb-1"
         />
         <Paragraph
           size="sm"
-          text="Crea una cuenta pendiente y genera un código de activación de un solo uso válido por 24 horas. Confirma con tu contraseña y un código nuevo del autenticador."
+          text="Se crea la cuenta pendiente y un código de activación de un solo uso (24 horas) que le entregarás. Confirma con tu contraseña y un código nuevo del autenticador."
         />
       </div>
-      <form onSubmit={submit} aria-busy={busy} className="mt-6 grid grid-cols-1 gap-4">
+      <form onSubmit={submit} aria-busy={busy} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
           label="Nombre completo"
           name="name"
@@ -81,12 +81,29 @@ export function RegisterAdminForm({ onIssued }) {
           disabled={busy}
         />
         <ReauthFields disabled={busy} />
-        {error && <StatusBanner role="alert" variant="danger" text={error} />}
-        <Button
-          type="submit"
-          disabled={busy}
-          text={busy ? "Generando invitación…" : "Crear invitación"}
-        />
+        {error && (
+          <StatusBanner
+            role="alert"
+            variant="danger"
+            text={error}
+            className="sm:col-span-2"
+          />
+        )}
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button
+            type="submit"
+            disabled={busy}
+            text={busy ? "Generando invitación…" : "Crear invitación"}
+          />
+          {onCancel && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              text="Cancelar"
+              onClick={onCancel}
+            />
+          )}
+        </div>
       </form>
     </article>
   );

@@ -2,7 +2,12 @@ import { useState } from "react";
 import { FiRefreshCw, FiTrash2 } from "react-icons/fi";
 import { Image } from "@ipc/image";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
-import { mediaPreviewUrl, mediaStatus, usageLabel } from "../../../helpers/mediaUsage";
+import {
+  mediaDeleteCountdown,
+  mediaPreviewUrl,
+  mediaStatus,
+  usageLabel,
+} from "../../../helpers/mediaUsage";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
@@ -45,6 +50,7 @@ export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onEr
   const { confirm } = useFeedback();
   const preview = useImagePreview({ file: null, url: mediaPreviewUrl(item) });
   const status = mediaStatus(item);
+  const countdown = mediaDeleteCountdown(item);
   const inUse = item.usageCount > 0;
 
   return (
@@ -80,6 +86,13 @@ export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onEr
           }
         />
         <UsageList usages={item.usages} />
+        {countdown && (
+          <Paragraph
+            size="small"
+            className={countdown.soon ? "font-semibold text-[#fbbf24]" : "text-muted"}
+            text={`${countdown.label} si nadie la usa.`}
+          />
+        )}
 
         {mode === "replace" && (
           <div className="space-y-2">

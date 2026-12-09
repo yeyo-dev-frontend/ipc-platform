@@ -1,45 +1,51 @@
 import { useState } from "react";
+import { FiUserPlus } from "react-icons/fi";
+import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
-import { Title } from "../../atoms/titles";
 import { InvitationResult } from "../../molecules/admin/invitationResult";
-import { RegisterAdminForm } from "./registerAdminForm";
-import { ReissueActivationForm } from "./reissueActivationForm";
-import { AssistedRecoveryForm } from "./assistedRecoveryForm";
 import { AccountList } from "./accountList";
+import { RegisterAdminForm } from "./registerAdminForm";
 
 export function AccountInvitations() {
   const [invitation, setInvitation] = useState(null);
+  const [inviting, setInviting] = useState(false);
 
   return (
-    <section aria-labelledby="invitations-heading">
-      <AccountList revision={invitation} onIssued={setInvitation} />
-      <div className="mt-10 border-t border-line/75 pt-8">
-        <div className="mb-5">
-          <Title
-            level="h2"
-            id="invitations-heading"
-            text="Cuentas e invitaciones"
-          />
-          <Paragraph
-            size="sm"
-            text="Emisión de códigos de activación y restablecimiento asistido."
-            className="mt-0.5"
-          />
-        </div>
-        {invitation && (
-          <InvitationResult
-            key={invitation.activationToken}
-            invitation={invitation}
-          />
-        )}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <RegisterAdminForm onIssued={setInvitation} />
-          <ReissueActivationForm onIssued={setInvitation} />
-        </div>
-        <div className="mt-4">
-          <AssistedRecoveryForm />
-        </div>
+    <section aria-label="Cuentas y accesos" className="mt-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Paragraph
+          size="sm"
+          className="max-w-2xl"
+          text="Invita al personal de Admisión o Eventos. Para reenviar una activación, ayudar a recuperar el acceso, cambiar el rol o dar de baja, usa «Acciones» en cada persona."
+        />
+        <Button
+          variant={inviting ? "secondary" : "primary"}
+          aria-expanded={inviting}
+          onClick={() => setInviting((value) => !value)}
+        >
+          <FiUserPlus aria-hidden="true" />
+          {inviting ? "Cerrar invitación" : "Invitar persona"}
+        </Button>
       </div>
+
+      {inviting && (
+        <RegisterAdminForm
+          onCancel={() => setInviting(false)}
+          onIssued={(result) => {
+            setInvitation(result);
+            setInviting(false);
+          }}
+        />
+      )}
+
+      {invitation && (
+        <InvitationResult
+          key={invitation.activationToken}
+          invitation={invitation}
+        />
+      )}
+
+      <AccountList revision={invitation} onIssued={setInvitation} />
     </section>
   );
 }

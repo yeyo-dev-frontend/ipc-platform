@@ -15,7 +15,7 @@ import { useFeedback } from "../../../context/feedbackContext";
 const labels = {
   reschedule: "Reprogramar evento",
   postpone: "Posponer evento",
-  cancel: "Cancelar evento",
+  cancel: "Anular evento",
 };
 export function EventScheduleForm({
   event,

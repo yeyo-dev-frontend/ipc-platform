@@ -14,10 +14,25 @@ export function useMediaManager() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
+  const [usage, setUsage] = useState("all");
+  const [searchInput, setSearchInput] = useState("");
+  const [query, setQuery] = useState("");
+
+  // Búsqueda al escribir, con una pausa corta.
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === query) return undefined;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setPage(1);
+      setQuery(trimmed);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchInput, query]);
 
   useEffect(() => {
     let cancelled = false;
-    listImages(page)
+    listImages(page, { usage, q: query })
       .then((result) => {
         if (cancelled) return;
         // Si se borró la última imagen de la página, retrocede una.
@@ -38,7 +53,7 @@ export function useMediaManager() {
     return () => {
       cancelled = true;
     };
-  }, [page, reloadTick]);
+  }, [page, reloadTick, usage, query]);
 
   const reload = useCallback(() => {
     setLoading(true);
@@ -102,8 +117,20 @@ export function useMediaManager() {
     [run],
   );
 
+  const changeUsage = useCallback((next) => {
+    setLoading(true);
+    setNotice("");
+    setPage(1);
+    setUsage(next);
+  }, []);
+
   return {
     page,
+    usage,
+    searchInput,
+    query,
+    setSearchInput,
+    changeUsage,
     data,
     loading,
     busyId,

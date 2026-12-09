@@ -34,3 +34,5 @@ export const publishEventChanges = (event) =>
 
 export const discardEventChanges = (event) =>
   request("/" + event.id + "/pending", "DELETE", { version: event.version });
+
+export const getEvent = (id) => request("/" + encodeURIComponent(id));

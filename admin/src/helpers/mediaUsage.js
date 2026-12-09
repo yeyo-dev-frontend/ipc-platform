@@ -23,3 +23,22 @@ export function mediaPreviewUrl(item) {
     ? `${item.imageUrl}?v=${encodeURIComponent(item.replacedAt)}`
     : item.imageUrl;
 }
+
+const DAY_MS = 86_400_000;
+
+// Cuenta atrás de la limpieza automática de una foto sin usar.
+export function mediaDeleteCountdown(item, nowMs = Date.now()) {
+  if (item.usageCount > 0 || !item.deleteAfter) return null;
+  const remaining = Date.parse(item.deleteAfter) - nowMs;
+  if (!Number.isFinite(remaining)) return null;
+  const days = Math.ceil(remaining / DAY_MS);
+  return {
+    soon: days <= 2,
+    label:
+      days <= 0
+        ? "Se borrará en la próxima limpieza"
+        : days === 1
+          ? "Se borrará en menos de 1 día"
+          : `Se borrará en ${days} días`,
+  };
+}

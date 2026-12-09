@@ -28,7 +28,17 @@ export function UnsavedChangesProvider({ children }) {
     });
   }, [guard, confirm]);
 
+  // Tras guardar, el formulario navega antes de que el aviso se actualice.
+  const skipNext = useRef(false);
+  const allowNextNavigation = useCallback(() => {
+    skipNext.current = true;
+  }, []);
+
   const blocker = useBlocker(({ nextLocation }) => {
+    if (skipNext.current) {
+      skipNext.current = false;
+      return false;
+    }
     if (!guard.dirty && !guard.busy) return false;
     const path = nextLocation.pathname;
     const insideScope =
@@ -57,7 +67,7 @@ export function UnsavedChangesProvider({ children }) {
   }, [guard]);
 
   return (
-    <UnsavedChangesContext.Provider value={{ setGuard, confirmExit }}>
+    <UnsavedChangesContext.Provider value={{ setGuard, confirmExit, allowNextNavigation }}>
       {children}
     </UnsavedChangesContext.Provider>
   );

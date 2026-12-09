@@ -1,10 +1,20 @@
+import { Image } from "@ipc/image";
+import {
+  FiCalendar,
+  FiClock,
+  FiImage,
+  FiPauseCircle,
+  FiSlash,
+  FiTrash2,
+} from "react-icons/fi";
 import { eventSituation } from "../../../helpers/eventSituation";
+import { useImagePreview } from "../../../hooks/useImagePreview";
+import { ActionMenu } from "../actionMenu";
 import { formatLimaRange } from "../../../helpers/eventDates";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { EventForm } from "../../organisms/events/eventForm";
 import { EventHistory } from "../../organisms/events/eventHistory";
 import { EventScheduleForm } from "../../organisms/events/eventScheduleForm";
 
@@ -28,15 +38,27 @@ function situationVariant(status) {
   return "institutional";
 }
 
+function EventThumbnail({ url, crop }) {
+  const preview = useImagePreview({ file: null, url: url || "" });
+  return (
+    <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-line bg-surface sm:w-36">
+      {preview.src ? (
+        <Image fill crop={crop} src={preview.src} alt="" draggable={false} />
+      ) : (
+        <span className="absolute inset-0 grid place-content-center text-xl text-muted/70">
+          <FiImage aria-label="Sin foto" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function EventCard({
   event,
   busy,
-  isEditing,
   activeAction,
   isShowingHistory,
   onEdit,
-  onCancelEdit,
-  onSavedEdit,
   onScheduleAction,
   onCancelSchedule,
   onSavedSchedule,
@@ -50,10 +72,48 @@ export function EventCard({
   const situation = eventSituation(event);
   const pendingFields = Object.keys(event.pendingChanges ?? {});
   const hasPending = event.published && pendingFields.length > 0;
+  const shown = { ...event, ...(hasPending ? event.pendingChanges : {}) };
+
+  // Solo Editar y Publicar/Retirar quedan a la vista; el resto, en el menú.
+  const moreActions = [
+    {
+      id: "reschedule",
+      label:
+        event.status === "cancelled" ? "Reactivar y reprogramar" : "Reprogramar",
+      Icon: FiCalendar,
+      onSelect: () => onScheduleAction(event, "reschedule"),
+    },
+    event.status === "scheduled" && {
+      id: "postpone",
+      label: "Posponer",
+      Icon: FiPauseCircle,
+      onSelect: () => onScheduleAction(event, "postpone"),
+    },
+    event.status !== "cancelled" && {
+      id: "cancel",
+      label: "Anular evento",
+      Icon: FiSlash,
+      tone: "danger",
+      onSelect: () => onScheduleAction(event, "cancel"),
+    },
+    {
+      id: "history",
+      label: isShowingHistory ? "Ocultar historial" : "Ver historial",
+      Icon: FiClock,
+      onSelect: () => onToggleHistory(event),
+    },
+    !event.published && {
+      id: "delete",
+      label: "Eliminar borrador",
+      Icon: FiTrash2,
+      tone: "danger",
+      onSelect: () => onDelete(event),
+    },
+  ].filter(Boolean);
 
   return (
     <li
-      className={`overflow-hidden rounded-xl border border-line bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] ${
+      className={`rounded-xl border border-line bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] [&>*:last-child]:rounded-b-xl ${
         event.published
           ? "border-l-4 border-l-blue-light"
           : "border-l-4 border-l-muted/50"
@@ -61,14 +121,17 @@ export function EventCard({
     >
       <div className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-[min(100%,18rem)] flex-1 items-start gap-3 sm:gap-4">
+          <EventThumbnail url={shown.imageUrl} crop={shown.imageCrop} />
           <div className="min-w-0">
-            <Title level="h4" text={event.title} />
+            <Title level="h4" text={event.title} className="break-words" />
             <Paragraph size="sm" className="mt-1 tabular-nums">
               {(event.status !== "scheduled" ? "Horario anterior: " : "") +
                 formatLimaRange(event.startsAt, event.endsAt) +
                 " · " +
                 event.location}
             </Paragraph>
+          </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge
@@ -120,69 +183,20 @@ export function EventCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-line bg-surface/65 px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>button]:px-2.5 sm:[&>button]:px-3.5">
+      <div className="flex flex-col-reverse gap-2 border-t border-line bg-surface/65 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+        <ActionMenu
+          items={moreActions}
+          disabled={busy}
+          className="sm:mr-auto"
+        />
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <Button
-            variant={activeAction === "reschedule" ? "primary" : "secondary"}
+            variant="secondary"
             size="sm"
-            aria-expanded={activeAction === "reschedule"}
-            text={
-              event.status === "cancelled"
-                ? "Reactivar y reprogramar"
-                : "Reprogramar"
-            }
-            disabled={busy}
-            onClick={() => onScheduleAction(event, "reschedule")}
-          />
-          {event.status === "scheduled" && (
-            <Button
-              variant={activeAction === "postpone" ? "primary" : "secondary"}
-              size="sm"
-              aria-expanded={activeAction === "postpone"}
-              text="Posponer"
-              disabled={busy}
-              onClick={() => onScheduleAction(event, "postpone")}
-            />
-          )}
-          {event.status !== "cancelled" && (
-            <Button
-              variant={activeAction === "cancel" ? "primary" : "secondary"}
-              size="sm"
-              aria-expanded={activeAction === "cancel"}
-              text="Cancelar evento"
-              disabled={busy}
-              onClick={() => onScheduleAction(event, "cancel")}
-            />
-          )}
-          <Button
-            variant="link"
-            size="sm"
-            aria-expanded={isShowingHistory}
-            text={isShowingHistory ? "Ocultar historial" : "Ver historial"}
-            disabled={busy}
-            onClick={() => onToggleHistory(event)}
-            className="col-span-2 justify-self-start"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>*:last-child]:col-span-2">
-          <Button
-            variant={isEditing ? "primary" : "secondary"}
-            size="sm"
-            aria-expanded={isEditing}
             text={hasPending ? "Seguir editando" : "Editar"}
             disabled={busy}
             onClick={() => onEdit(event)}
           />
-          {!event.published && (
-            <Button
-              variant="outline"
-              size="sm"
-              text="Eliminar"
-              disabled={busy}
-              onClick={() => onDelete(event)}
-            />
-          )}
           <Button
             variant={event.published ? "secondary" : "primary"}
             size="sm"
@@ -192,18 +206,6 @@ export function EventCard({
           />
         </div>
       </div>
-
-      {isEditing && (
-        <div className="border-t border-line bg-surface/45 p-5 sm:p-6">
-          <EventForm
-            key={event.id}
-            event={event}
-            inline
-            onCancel={onCancelEdit}
-            onSaved={onSavedEdit}
-          />
-        </div>
-      )}
 
       {activeAction && (
         <div className="border-t border-line bg-surface/45 p-5 sm:p-6">

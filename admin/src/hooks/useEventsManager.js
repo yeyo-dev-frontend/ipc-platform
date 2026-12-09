@@ -18,7 +18,6 @@ export function useEventsManager() {
   const requestKey = `${page}:${scope}:${revision}`;
   const [fetched, setFetched] = useState({ key: "", list: null, error: "" });
   const [counts, setCounts] = useState(null);
-  const [editor, setEditor] = useState(null);
   const [operation, setOperation] = useState(null);
   const [historyEvent, setHistoryEvent] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +47,6 @@ export function useEventsManager() {
     actionError || (fetched.key === requestKey ? fetched.error : "");
 
   function closePanels() {
-    setEditor(null);
     setOperation(null);
     setHistoryEvent(null);
   }
@@ -80,25 +78,8 @@ export function useEventsManager() {
     setPage(nextPage);
   }
 
-  async function openNewEvent() {
-    if (busy || !(await confirmExit())) return;
-    setOperation(null);
-    setHistoryEvent(null);
-    setNotice("");
-    setEditor((current) => (current && !current.id ? null : {}));
-  }
-
-  async function openEditEvent(event) {
-    if (busy || !(await confirmExit())) return;
-    setOperation(null);
-    setHistoryEvent(null);
-    setNotice("");
-    setEditor((current) => (current?.id === event.id ? null : event));
-  }
-
   async function openScheduleAction(event, action) {
     if (busy || !(await confirmExit())) return;
-    setEditor(null);
     setHistoryEvent(null);
     setNotice("");
     setOperation((current) =>
@@ -110,14 +91,12 @@ export function useEventsManager() {
 
   async function openHistory(event) {
     if (busy || !(await confirmExit())) return;
-    setEditor(null);
     setOperation(null);
     setHistoryEvent((current) => (current?.id === event.id ? null : event));
   }
 
   async function openDeleteConfirm(event) {
     if (busy || !(await confirmExit())) return;
-    setEditor(null);
     setOperation(null);
     setHistoryEvent(null);
     setNotice("");
@@ -227,21 +206,17 @@ export function useEventsManager() {
     page,
     list,
     counts,
-    editor,
     operation,
     historyEvent,
     busy,
     error,
     notice,
     setNotice,
-    setEditor,
     setOperation,
     setHistoryEvent,
     refresh,
     selectTab,
     goToPage,
-    openNewEvent,
-    openEditEvent,
     openScheduleAction,
     openHistory,
     openDeleteConfirm,

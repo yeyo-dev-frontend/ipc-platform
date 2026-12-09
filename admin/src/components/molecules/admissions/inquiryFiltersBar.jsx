@@ -38,7 +38,7 @@ export function InquiryFiltersBar({
           onSubmit={onSubmitSearch}
           className="flex min-w-0 gap-2 sm:col-span-2 md:col-span-3 xl:col-span-1"
         >
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1" role="search">
             <FiSearch
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
@@ -54,13 +54,6 @@ export function InquiryFiltersBar({
               className="min-h-11 py-1.5 pl-9 text-base sm:min-h-10 sm:text-sm"
             />
           </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            size="sm"
-            text="Buscar"
-            disabled={disabled}
-          />
         </form>
 
         <Select

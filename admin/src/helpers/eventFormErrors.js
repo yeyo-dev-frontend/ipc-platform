@@ -10,7 +10,13 @@ export function normalizeEventErrors(fields = {}) {
   }
   return errors;
 }
-export function validateEventForm(form) {
+export const EVENT_HIGHLIGHTS_MAX = 4;
+
+export function cleanHighlights(items = []) {
+  return items.map((item) => item.trim()).filter(Boolean);
+}
+
+export function validateEventForm(form, highlightItems = []) {
   const errors = {};
   for (const control of form.elements) {
     if (control.name && control.willValidate && !control.validity.valid) {
@@ -28,14 +34,13 @@ export function validateEventForm(form) {
   const description = form.elements.namedItem("description").value.trim();
   if (description.length > EVENT_DESCRIPTION_MAX)
     errors.description = `Resume la descripción a ${EVENT_DESCRIPTION_MAX} caracteres como máximo.`;
-  const highlights = form.elements
-    .namedItem("highlights")
-    .value.split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  if (highlights.length > 4 || highlights.some((line) => line.length > 160))
+  const highlights = cleanHighlights(highlightItems);
+  if (
+    highlights.length > EVENT_HIGHLIGHTS_MAX ||
+    highlights.some((line) => line.length > 160)
+  )
     errors.highlights =
-      "Introduce hasta cuatro puntos destacados de 160 caracteres cada uno.";
+      "Escribe hasta cuatro puntos destacados de 160 caracteres cada uno.";
   return errors;
 }
 export function focusEventError(form, errors) {

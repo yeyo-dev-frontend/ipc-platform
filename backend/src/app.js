@@ -72,7 +72,11 @@ export async function createApp({
     createAdminDashboardRoutes(createDashboardRepository(db), service, config),
   );
   app.route("/api/v1/auth", createAuthRoutes(service, config, clientIp));
-  const images = createImageService(createImageRepository(db), service, storage);
+  const images = createImageService(
+    createImageRepository(db, { retentionDays: config.mediaRetentionDays }),
+    service,
+    storage,
+  );
   app.route("/api/v1/admin/images", createImageUploadRoutes(images, service, config, clientIp));
   app.route("/api/v1/media", createImageRoutes(images));
   const events = createEventRepository(db);

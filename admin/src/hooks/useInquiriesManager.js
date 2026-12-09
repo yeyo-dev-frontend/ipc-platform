@@ -142,12 +142,26 @@ export function useInquiriesManager(admin) {
     else if (field === "assigned") setAssigned(value);
   }
 
-  async function submitSearch(event) {
-    event.preventDefault();
-    const trimmed = searchInput.trim();
+  async function applySearch(text) {
+    const trimmed = text.trim();
     if (busy || trimmed === query || !(await confirmExit())) return;
     resetViewFeedback();
     setQuery(trimmed);
+  }
+
+  // Búsqueda al escribir: espera a que se deje de teclear un momento.
+  const pendingSearch = searchInput.trim() !== query;
+  useEffect(() => {
+    if (!pendingSearch) return undefined;
+    const timer = setTimeout(() => applySearch(searchInput), 400);
+    return () => clearTimeout(timer);
+    // applySearch cambia en cada render; basta con reaccionar al texto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput, pendingSearch]);
+
+  function submitSearch(event) {
+    event.preventDefault();
+    applySearch(searchInput);
   }
 
   async function resetFilters() {

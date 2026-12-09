@@ -7,6 +7,9 @@ import {
   reactivateAccount,
 } from "../../../services/accounts";
 import { getSession } from "../../../services/session";
+import { issueRecovery } from "../../../services/accountRecovery";
+import { reissueActivation } from "../../../services/reissueActivation";
+import { useFeedback } from "../../../context/feedbackContext";
 import { readReauth } from "../../../helpers/accountActions";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
@@ -26,6 +29,8 @@ export function AccountList({ revision, onIssued }) {
   const [feedback, setFeedback] = useState("");
   const [pending, setPending] = useState(null);
   const [submittingId, setSubmittingId] = useState(null);
+  const [recovery, setRecovery] = useState(null);
+  const { confirm } = useFeedback();
   const selfId = getSession()?.admin?.id;
 
   useEffect(() => {
@@ -84,6 +89,14 @@ export function AccountList({ revision, onIssued }) {
         setFeedback(
           `${target.name} ahora tiene el rol ${ROLE_LABELS[admin.role]}. Sus sesiones abiertas se cerraron.`,
         );
+      } else if (action === "recovery") {
+        const result = await issueRecovery({
+          ...proof,
+          email: target.email,
+          resetMfa: fields.has("resetMfa"),
+          identityVerified: fields.has("verified"),
+        });
+        setRecovery({ id: target.id, token: result.token });
       } else if (action === "reactivate") {
         const invitation = await reactivateAccount(target.id, proof);
         replaceAccount(invitation.admin, { status: "pending" });
@@ -100,10 +113,34 @@ export function AccountList({ revision, onIssued }) {
     }
   }
 
+  async function handleReissue(target) {
+    const accepted = await confirm({
+      title: `¿Reenviar el código de activación a ${target.name}?`,
+      message:
+        "Se anulará el código anterior y se emitirá uno nuevo válido por 24 horas. Tendrás que entregárselo tú.",
+      confirmText: "Emitir código nuevo",
+    });
+    if (!accepted) return;
+    setActionError("");
+    setFeedback("");
+    setSubmittingId(target.id);
+    try {
+      const result = await reissueActivation(target.email);
+      setFeedback(
+        `Código nuevo para ${target.name}. Entrégalo con los datos que aparecen arriba.`,
+      );
+      onIssued?.(result);
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setSubmittingId(null);
+    }
+  }
+
   return (
     <section aria-labelledby="accounts-heading" className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Title level="h2" id="accounts-heading" text="Cuentas del personal" />
+        <Title level="h3" id="accounts-heading" text="Cuentas del personal" />
         <Button
           variant="link"
           disabled={!accounts && !error}
@@ -165,6 +202,9 @@ export function AccountList({ revision, onIssued }) {
                 setPending(null);
               }}
               onSubmitAction={handleSubmitAction}
+              onReissue={handleReissue}
+              recoveryToken={recovery?.id === account.id ? recovery.token : ""}
+              onCloseRecovery={() => setRecovery(null)}
             />
           ))}
         </ul>

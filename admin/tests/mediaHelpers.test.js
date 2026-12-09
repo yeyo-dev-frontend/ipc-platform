@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { moveItem, removeItemAt, updateItemAt } from "../src/helpers/listItems.js";
-import { mediaPreviewUrl, mediaStatus, usageLabel } from "../src/helpers/mediaUsage.js";
+import {
+  mediaDeleteCountdown,
+  mediaPreviewUrl,
+  mediaStatus,
+  usageLabel,
+} from "../src/helpers/mediaUsage.js";
 import { auditActionInfo } from "../src/helpers/auditMeta.js";
 
 test("listas editables: mover, quitar y actualizar sin mutar", () => {
@@ -58,4 +63,17 @@ test("cada bloque de Contenido dice en qué página y sección se ve", async () 
     defaultPublicSiteUrl({ port: "", protocol: "https:", hostname: "ipc.edu.pe", origin: "https://ipc.edu.pe" }),
     "https://ipc.edu.pe",
   );
+});
+
+test("medios: cuenta atrás del borrado automático solo en fotos sin usar", () => {
+  const now = Date.parse("2026-12-09T12:00:00Z");
+  const at = (days) => new Date(now + days * 86_400_000).toISOString();
+  assert.equal(mediaDeleteCountdown({ usageCount: 1, deleteAfter: at(3) }, now), null);
+  assert.equal(mediaDeleteCountdown({ usageCount: 0, deleteAfter: null }, now), null);
+  assert.deepEqual(mediaDeleteCountdown({ usageCount: 0, deleteAfter: at(4.5) }, now), {
+    soon: false,
+    label: "Se borrará en 5 días",
+  });
+  assert.equal(mediaDeleteCountdown({ usageCount: 0, deleteAfter: at(0.5) }, now).label, "Se borrará en menos de 1 día");
+  assert.equal(mediaDeleteCountdown({ usageCount: 0, deleteAfter: at(-1) }, now).soon, true);
 });

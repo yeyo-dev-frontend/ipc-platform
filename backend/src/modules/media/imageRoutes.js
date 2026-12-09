@@ -24,7 +24,12 @@ export function createImageUploadRoutes(images, auth, config, clientIp) {
   const routes = new Hono();
   routes.get("/", noStore, adminRequest(config), authenticate(auth), async (c) => {
     const page = parsePageQuery(c);
-    return c.json({ data: await images.list(c.get("actor"), page) });
+    const usage = c.req.query("usage") ?? "all";
+    if (!["all", "used", "unused"].includes(usage)) {
+      throw new AppError(422, "INVALID_FILTER", "Filtro de uso inválido.");
+    }
+    const q = (c.req.query("q") ?? "").slice(0, 100);
+    return c.json({ data: await images.list(c.get("actor"), page, { usage, q }) });
   });
   routes.post(
     "/",

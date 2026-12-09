@@ -371,3 +371,61 @@ test("Medios: reemplazar y borrar solo con rol admin, sin borrar imágenes en us
     await ctx.db.$disconnect();
   }
 });
+
+test("Medios: filtros «En uso / Sin usar», búsqueda por lugar de uso y fecha de borrado", async () => {
+  const ctx = await createJwtContext();
+  const imageIds = [];
+  let eventId;
+  try {
+    const session = await ctx.login();
+    const headers = { Authorization: "Bearer " + session.accessToken, "X-IPC-Client": "admin" };
+    const list = async (query) => {
+      const res = await ctx.app.request("/api/v1/admin/images?" + query, { headers });
+      return { status: res.status, body: await res.json() };
+    };
+    const orphanedAt = new Date(Date.now() - 2 * 86400000);
+    const used = await ctx.db.image.create({
+      data: { storageKey: "filter-used-" + Date.now(), orphanedAt: null },
+    });
+    const unused = await ctx.db.image.create({
+      data: { storageKey: "filter-unused-" + Date.now(), orphanedAt },
+    });
+    imageIds.push(used.id, unused.id);
+    eventId = (
+      await ctx.db.event.create({
+        data: {
+          title: "Feria de Ñandúes",
+          description: "x",
+          location: "IPC",
+          startsAt: new Date(Date.now() + 86400000),
+          imageUrl: "/api/v1/media/" + used.id,
+        },
+      })
+    ).id;
+
+    assert.equal((await list("usage=otro")).status, 422);
+
+    const onlyUsed = (await list("usage=used")).body.data;
+    assert.ok(onlyUsed.items.some((item) => item.id === used.id));
+    assert.ok(!onlyUsed.items.some((item) => item.id === unused.id));
+
+    const onlyUnused = (await list("usage=unused")).body.data;
+    const unusedItem = onlyUnused.items.find((item) => item.id === unused.id);
+    assert.ok(unusedItem);
+    assert.ok(!onlyUnused.items.some((item) => item.id === used.id));
+    assert.equal(
+      Date.parse(unusedItem.deleteAfter),
+      orphanedAt.getTime() + (ctx.config.mediaRetentionDays ?? 7) * 86400000,
+    );
+
+    // Sin tildes ni mayúsculas, sobre el nombre de lo que la usa.
+    const found = (await list("q=nandues")).body.data;
+    assert.deepEqual(found.items.map((item) => item.id), [used.id]);
+    assert.equal(found.total, 1);
+    assert.equal(found.items[0].deleteAfter, null);
+  } finally {
+    if (eventId) await ctx.db.event.delete({ where: { id: eventId } });
+    await ctx.db.image.deleteMany({ where: { id: { in: imageIds } } });
+    await ctx.db.$disconnect();
+  }
+});

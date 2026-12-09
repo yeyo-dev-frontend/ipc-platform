@@ -90,9 +90,9 @@ export function createImageService(repository, auth, storage) {
       if (result.previousKey) await storage.remove(result.previousKey).catch(() => {});
       return { imageUrl: "/api/v1/media/" + id, replacedAt: result.replacedAt.toISOString() };
     },
-    list(actor, page) {
+    list(actor, page, filters) {
       assertCanUpload(actor);
-      return repository.list(page);
+      return repository.list(page, filters);
     },
     async upload(file, actor, requestId) {
       assertCanUpload(actor);

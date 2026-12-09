@@ -4,6 +4,15 @@ import { isCampaignExpired } from "../admissions/admissionCampaignPolicy.js";
 import { getBlockDefinition } from "../content/contentCatalog.js";
 
 const LIBRARY_PAGE_SIZE = 12;
+const LIBRARY_SCAN_LIMIT = 2000;
+const DAY_MS = 86400000;
+
+const normalizeSearch = (value) =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 const mediaUrlOf = (id) => "/api/v1/media/" + id;
 const idOf = (url) => url?.split("/").pop();
 
@@ -140,7 +149,7 @@ async function lockImage(tx, id) {
   return image;
 }
 
-export function createImageRepository(db) {
+export function createImageRepository(db, { retentionDays = 7 } = {}) {
   return {
     create(id, storageKey, actorId, requestId) {
       return db.$transaction(async (tx) => {
@@ -152,40 +161,49 @@ export function createImageRepository(db) {
         return image;
       });
     },
-    async list(page = 1) {
+    // usage: all | used | unused; q busca en los lugares donde se usa.
+    // Con filtro se revisa la biblioteca entera (cabe en memoria: pocas
+    // centenas de fotos) y se pagina después.
+    async list(page = 1, { usage = "all", q = "" } = {}) {
       const where = { deletedAt: null };
-      const skip = (page - 1) * LIBRARY_PAGE_SIZE;
-      const [total, rows] = await Promise.all([
-        db.image.count({ where }),
-        db.image.findMany({
-          where,
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          skip,
-          take: LIBRARY_PAGE_SIZE,
-          select: { id: true, createdAt: true, replacedAt: true },
-        }),
-      ]);
+      const select = { id: true, createdAt: true, replacedAt: true, orphanedAt: true };
+      const orderBy = [{ createdAt: "desc" }, { id: "desc" }];
+      const search = normalizeSearch(q);
+      const filtered = usage !== "all" || Boolean(search);
 
-      const totalPages = total > 0 ? Math.ceil(total / LIBRARY_PAGE_SIZE) : 0;
-      if (!rows.length) {
-        return {
-          items: [],
-          page,
-          pageSize: LIBRARY_PAGE_SIZE,
-          total,
-          totalPages,
-          hasMore: false,
-        };
+      let total;
+      let rows;
+      let usageMap;
+      if (!filtered) {
+        [total, rows] = await Promise.all([
+          db.image.count({ where }),
+          db.image.findMany({
+            where,
+            orderBy,
+            skip: (page - 1) * LIBRARY_PAGE_SIZE,
+            take: LIBRARY_PAGE_SIZE,
+            select,
+          }),
+        ]);
+        usageMap = rows.length ? await collectUsages(db, rows.map((row) => row.id)) : new Map();
+      } else {
+        const all = await db.image.findMany({ where, orderBy, take: LIBRARY_SCAN_LIMIT, select });
+        usageMap = all.length ? await collectUsages(db, all.map((row) => row.id)) : new Map();
+        const matches = all.filter((row) => {
+          const { usages } = usageMap.get(row.id);
+          if (usage === "used" && !usages.length) return false;
+          if (usage === "unused" && usages.length) return false;
+          return !search || usages.some((item) => normalizeSearch(item.label).includes(search));
+        });
+        total = matches.length;
+        rows = matches.slice((page - 1) * LIBRARY_PAGE_SIZE, page * LIBRARY_PAGE_SIZE);
       }
 
-      const usageMap = await collectUsages(
-        db,
-        rows.map((row) => row.id),
-      );
-
+      const totalPages = total > 0 ? Math.ceil(total / LIBRARY_PAGE_SIZE) : 0;
       return {
         items: rows.map((row) => {
           const info = usageMap.get(row.id);
+          const unused = info.usages.length === 0;
           return {
             id: row.id,
             imageUrl: "/api/v1/media/" + row.id,
@@ -194,6 +212,11 @@ export function createImageRepository(db) {
             isPublished: info.isPublished,
             usageCount: info.usages.length,
             usages: info.usages,
+            // Fecha a partir de la cual la limpieza automática puede borrarla.
+            deleteAfter:
+              unused && row.orphanedAt
+                ? new Date(row.orphanedAt.getTime() + retentionDays * DAY_MS).toISOString()
+                : null,
           };
         }),
         page,
