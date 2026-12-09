@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { triggerFileDownload } from "../helpers/fileDownload";
 import {
   exportAuditCsv,
@@ -7,7 +7,14 @@ import {
 } from "../services/audit";
 import { useAutoRefresh } from "./useAutoRefresh";
 
-export function useAuditManager() {
+export function useAuditManager({ onAccessLost } = {}) {
+  const accessLostRef = useRef(onAccessLost);
+  useEffect(() => {
+    accessLostRef.current = onAccessLost;
+  }, [onAccessLost]);
+  const checkAccess = useCallback((failure) => {
+    if (failure?.code === "AUDIT_LOCKED") accessLostRef.current?.();
+  }, []);
   const [category, setCategory] = useState("all");
   const [actor, setActor] = useState("all");
   const [from, setFrom] = useState("");
@@ -51,6 +58,7 @@ export function useAuditManager() {
       })
       .catch((failure) => {
         if (!current) return;
+        checkAccess(failure);
         setFetched((prev) => ({
           queryKey,
           refreshTick,
@@ -61,7 +69,7 @@ export function useAuditManager() {
     return () => {
       current = false;
     };
-  }, [page, category, actor, from, to, query, invalidRange, queryKey, refreshTick]);
+  }, [page, category, actor, from, to, query, invalidRange, queryKey, refreshTick, checkAccess]);
 
   useEffect(() => {
     let current = true;
@@ -174,6 +182,7 @@ export function useAuditManager() {
       setNotice("Archivo CSV de auditoría descargado con los filtros actuales.");
       setRefreshTick((value) => value + 1);
     } catch (failure) {
+      checkAccess(failure);
       setActionError(failure.message);
     } finally {
       setExporting(false);

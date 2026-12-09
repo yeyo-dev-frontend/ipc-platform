@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   acceptSession,
+  isLocked,
   logoutSession,
+  observeLock,
   observeSession,
   restoreSession,
 } from "../services/session";
@@ -17,6 +19,7 @@ export function useAdminSession() {
   const [session, setSession] = useState(null);
   const [notice, setNotice] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const [locked, setLockedState] = useState(isLocked);
 
   useEffect(() => {
     const stop = observeSession(
@@ -30,6 +33,7 @@ export function useAdminSession() {
       setWaiting(isRecoveryPending());
       setNotice(isRecoveryPending() ? WAITING_NOTICE : "");
     };
+    const stopLock = observeLock(setLockedState);
     window.addEventListener("storage", syncPending);
     restoreSession()
       .then((restored) => {
@@ -42,6 +46,7 @@ export function useAdminSession() {
       .finally(() => setRestoring(false));
     return () => {
       stop();
+      stopLock();
       window.removeEventListener("storage", syncPending);
     };
   }, []);
@@ -61,6 +66,7 @@ export function useAdminSession() {
   return {
     session,
     restoring,
+    locked,
     waiting,
     notice,
     onAuthenticated,

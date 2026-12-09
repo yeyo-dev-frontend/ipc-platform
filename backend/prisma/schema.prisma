@@ -59,8 +59,12 @@ model Session {
   admin      Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   lastSeenAt DateTime  @default(now()) @db.Timestamptz(3)
+  // Última actividad real de la persona: tras SESSION_LOCK_MS sin ella, la sesión se bloquea.
+  activeAt   DateTime  @default(now()) @db.Timestamptz(3)
   expiresAt  DateTime  @db.Timestamptz(3)
   revokedAt  DateTime? @db.Timestamptz(3)
+  // Auditoría abierta con contraseña + código hasta este momento.
+  auditUnlockedUntil DateTime? @db.Timestamptz(3)
 
   refreshTokens RefreshToken[]
 

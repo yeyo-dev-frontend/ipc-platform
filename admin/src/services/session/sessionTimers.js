@@ -2,6 +2,7 @@ import { logoutSession } from "./logoutSession";
 import { isRecoveryPending } from "./recoveryPending";
 import { refreshSession } from "./refreshSession";
 import { broadcastLogout, subscribeChannel } from "./sessionChannel";
+import { SESSION_LOCK_MS, isLocked, setLocked } from "./sessionLockState";
 import {
   EXPIRED_NOTICE,
   SESSION_IDLE_MS,
@@ -24,15 +25,20 @@ export async function expireIdleSession() {
   }
 }
 
+// A los 10 minutos sin uso se bloquea; a los 30 la sesión vence y se vuelve al acceso.
 function checkIdle() {
   clearTimeout(idleTimer);
   if (!getSession()) return;
-  const remaining = getLastActivityAt() + SESSION_IDLE_MS - Date.now();
-  if (remaining <= 0) {
+  const idleFor = Date.now() - getLastActivityAt();
+  if (idleFor >= SESSION_IDLE_MS) {
     expireIdleSession();
     return;
   }
-  idleTimer = setTimeout(checkIdle, remaining);
+  if (!isLocked() && idleFor >= SESSION_LOCK_MS) setLocked(true);
+  const next = isLocked()
+    ? SESSION_IDLE_MS - idleFor
+    : SESSION_LOCK_MS - idleFor;
+  idleTimer = setTimeout(checkIdle, next);
 }
 
 export function syncSessionTimers(session) {
@@ -55,6 +61,8 @@ subscribeChannel((data) => {
     if (Number.isFinite(data.activityAt)) {
       setLastActivityAt(Math.max(getLastActivityAt(), data.activityAt));
     }
+    // Otra pestaña se desbloqueó (su actividad es reciente): esta también.
+    if (Date.now() - getLastActivityAt() < SESSION_LOCK_MS) setLocked(false);
     applySession(data.session, "");
   } else if (data?.type === "logout") {
     applySession(null, data.notice || "");

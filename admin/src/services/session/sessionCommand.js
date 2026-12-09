@@ -18,6 +18,7 @@ function getWorker() {
         request.reject(
           Object.assign(new Error(data.error.message), {
             status: data.error.status,
+            code: data.error.code,
           }),
         );
       else request.resolve(data.value);
@@ -35,8 +36,9 @@ function getWorker() {
   return worker;
 }
 
-export async function sessionCommand(command, csrfToken) {
-  if (navigator.locks?.request) return runCredentialCommand(command, csrfToken);
+export async function sessionCommand(command, csrfToken, input) {
+  if (navigator.locks?.request)
+    return runCredentialCommand(command, csrfToken, input);
   if (typeof SharedWorker === "undefined")
     throw new Error(
       "Para gestionar la sesión, abre el panel en un navegador compatible con Web Locks o SharedWorker.",
@@ -45,6 +47,6 @@ export async function sessionCommand(command, csrfToken) {
   const id = ++nextId;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    port.postMessage({ id, command, csrfToken });
+    port.postMessage({ id, command, csrfToken, input });
   });
 }

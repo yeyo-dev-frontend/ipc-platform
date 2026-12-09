@@ -28,6 +28,7 @@ for (const args of [
     "tests/documentsAndCareers.test.js",
     "tests/dashboard.test.js",
     "tests/audit.test.js",
+    "tests/sessionLock.test.js",
     "tests/images.test.js",
     "tests/mediaMaintenance.test.js",
     "tests/jwt.test.js",

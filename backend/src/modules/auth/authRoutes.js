@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
-import { authenticate } from "../../middleware/authenticate.js";
+import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { createAccountRoutes } from "./accountRoutes.js";
 import { createCredentialRoutes } from "./credentialRoutes.js";
@@ -26,5 +26,10 @@ export function createAuthRoutes(service, config, clientIp) {
   routes.get("/me", authenticated, (c) =>
     c.json({ data: { admin: c.get("actor").admin, csrfToken: c.get("actor").csrfToken } }),
   );
+  // Aviso de actividad real (como mucho una vez por minuto): evita el bloqueo por inactividad.
+  routes.post("/activity", authenticated, requireCsrf, async (c) => {
+    await service.markActive(c.get("actor"));
+    return c.body(null, 204);
+  });
   return routes;
 }

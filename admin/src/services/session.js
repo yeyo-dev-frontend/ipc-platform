@@ -12,3 +12,10 @@ export {
   getSession,
   observeSession,
 } from "./session/sessionStore";
+export {
+  LOCKED_NOTICE,
+  SESSION_LOCK_MS,
+  isLocked,
+  observeLock,
+} from "./session/sessionLockState";
+export { unlockSession } from "./session/unlockSession";

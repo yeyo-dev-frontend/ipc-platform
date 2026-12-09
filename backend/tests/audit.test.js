@@ -79,6 +79,39 @@ test("Auditoría: acceso exclusivo admin, filtros, enriquecimiento, inmutabilida
     assert.equal((await api(adminSession, "", "POST")).status, 404);
     assert.equal((await api(adminSession, "/" + inquiryId, "DELETE")).status, 404);
 
+    // Auditoría cerrada hasta confirmar contraseña + código nuevo
+    const locked = await api(adminSession, "");
+    assert.equal(locked.status, 403);
+    assert.equal((await locked.json()).error.code, "AUDIT_LOCKED");
+    assert.equal((await api(adminSession, "/export")).status, 403);
+    const access = (body, session = adminSession) =>
+      ctx.app.request("/api/v1/admin/audit/access", {
+        method: body === undefined ? "DELETE" : "POST",
+        headers: {
+          Authorization: "Bearer " + session.accessToken,
+          "X-IPC-Client": "admin",
+          "X-CSRF-Token": session.csrf,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const wrong = await access({ ...(await ctx.proof(adminSession)), password: "incorrecta" });
+    assert.equal(wrong.status, 403);
+    assert.equal((await access(await ctx.proof(eventsSession), eventsSession)).status, 403);
+    const opened = await access(await ctx.proof(adminSession));
+    assert.equal(opened.status, 200);
+    const { unlockedUntil } = (await opened.json()).data;
+    assert.ok(new Date(unlockedUntil).getTime() > Date.now() + 14 * 60_000);
+    assert.equal((await api(adminSession, "")).status, 200);
+    // Cerrar al salir del área y volver a abrir
+    assert.equal((await access()).status, 204);
+    assert.equal((await api(adminSession, "")).status, 403);
+    assert.equal((await access(await ctx.proof(adminSession))).status, 200);
+    // La ventana vence sola
+    await ctx.db.session.updateMany({ data: { auditUnlockedUntil: new Date(Date.now() - 1000) } });
+    assert.equal((await api(adminSession, "")).status, 403);
+    assert.equal((await access(await ctx.proof(adminSession))).status, 200);
+
     // Listado general con enriquecimiento de actor/cuenta afectada y conteos por categoría
     const listRes = await api(adminSession, "");
     assert.equal(listRes.status, 200);

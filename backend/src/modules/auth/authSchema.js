@@ -56,3 +56,5 @@ export const verifyMfaSchema = z
     code: z.string().regex(/^(?:[0-9]{6}|[A-Za-z0-9_-]{43})$/),
   })
   .strict();
+
+export const unlockSchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();

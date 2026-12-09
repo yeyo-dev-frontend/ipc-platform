@@ -11,6 +11,7 @@ import { logoutSession } from "./services/session";
 import { WAITING_NOTICE } from "./services/session/recoveryPending";
 import { Button } from "./components/atoms/button";
 import { Paragraph } from "./components/atoms/paragraph";
+import { LockScreen } from "./components/organisms/auth/lockScreen";
 
 import { useUnsavedChanges } from "./context/unsavedChangesContext";
 
@@ -26,11 +27,19 @@ export function AdminApp() {
   const {
     session,
     restoring,
+    locked,
     waiting,
     notice,
     onAuthenticated,
     cancelPending,
   } = useAdminSession();
+  // Bloqueo detectado al recargar: aún no hay JWT, así que se pide el código antes.
+  if (!restoring && !session && locked)
+    return (
+      <main className="min-h-svh bg-surface">
+        <LockScreen />
+      </main>
+    );
   if (restoring || waiting)
     return (
       <main className="grid min-h-svh place-content-center gap-4 bg-surface p-6 text-center">
@@ -67,6 +76,17 @@ export function AdminApp() {
     );
   }
 
+  return (
+    <>
+      <div className="contents" inert={locked} aria-hidden={locked || undefined}>
+        <WorkspaceRoutes session={session} confirmExit={confirmExit} />
+      </div>
+      {locked && <LockScreen admin={session.admin} />}
+    </>
+  );
+}
+
+function WorkspaceRoutes({ session, confirmExit }) {
   return (
     <Routes>
       <Route

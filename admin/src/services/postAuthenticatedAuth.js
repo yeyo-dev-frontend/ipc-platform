@@ -1,5 +1,6 @@
 import { getAuth, postAuth } from "./authRequest";
 import { EXPIRED_NOTICE, getSession, refreshSession } from "./session";
+import { isLockedError, setLocked } from "./session/sessionLockState";
 
 export async function authenticated(request) {
   let session = getSession();
@@ -15,6 +16,8 @@ export async function authenticated(request) {
   try {
     return await request(session);
   } catch (error) {
+    // 423: el servidor bloqueó la sesión por inactividad; se muestra la pantalla de bloqueo.
+    if (isLockedError(error)) setLocked(true);
     if (error.status !== 401) throw error;
     return request(await renew());
   }

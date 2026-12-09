@@ -10,6 +10,7 @@ import {
 } from "./recoveryPending";
 import { broadcastLogout, broadcastSession } from "./sessionChannel";
 import { pauseForBroadcast, withSessionLock } from "./sessionLock";
+import { isLockedError, setLocked } from "./sessionLockState";
 import {
   EXPIRED_NOTICE,
   applySession,
@@ -56,6 +57,11 @@ async function restore() {
         await pauseForBroadcast();
         return session;
       } catch (error) {
+        // Recargar no salta el bloqueo: se pide el código antes de abrir el panel.
+        if (isLockedError(error)) {
+          setLocked(true, csrfToken);
+          return null;
+        }
         if (error.status === 401) {
           applySession(null, EXPIRED_NOTICE);
           broadcastLogout(EXPIRED_NOTICE);

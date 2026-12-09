@@ -53,6 +53,18 @@ export const AUDIT_ACTION_META = {
     label: "Alerta: reutilización de token de renovación",
     severity: "danger",
   },
+  "auth.unlock": {
+    label: "Desbloqueo del panel tras inactividad",
+    severity: "neutral",
+  },
+  "auth.unlock_failed": {
+    label: "Código incorrecto en la pantalla de bloqueo",
+    severity: "warning",
+  },
+  "auth.unlock_blocked": {
+    label: "Sesión cerrada por códigos incorrectos al desbloquear",
+    severity: "danger",
+  },
   "auth.mfa_enrolled": {
     label: "Activación de autenticador MFA",
     severity: "success",
@@ -249,6 +261,10 @@ export const AUDIT_ACTION_META = {
   },
 
   // Auditoría
+  "audit.open": {
+    label: "Acceso a Auditoría confirmado con contraseña y código",
+    severity: "warning",
+  },
   "audit.exported": {
     label: "Exportación CSV de auditoría",
     severity: "warning",

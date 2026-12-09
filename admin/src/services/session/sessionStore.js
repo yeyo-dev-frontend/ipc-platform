@@ -1,3 +1,5 @@
+import { setLocked } from "./sessionLockState";
+
 export const SESSION_IDLE_MS = 30 * 60_000;
 export const EXPIRED_NOTICE = "La sesión ha vencido. Vuelve a iniciar sesión.";
 
@@ -29,6 +31,7 @@ export function observeSession(listener) {
 
 export function applySession(session, notice = "") {
   currentSession = session;
+  if (!session) setLocked(false);
   onSessionChanged?.(session);
   for (const listener of listeners) {
     listener({ session, notice });

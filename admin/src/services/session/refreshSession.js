@@ -2,6 +2,7 @@ import { sessionCommand } from "./sessionCommand";
 import { isRecoveryPending } from "./recoveryPending";
 import { broadcastLogout, broadcastSession } from "./sessionChannel";
 import { pauseForBroadcast, withSessionLock } from "./sessionLock";
+import { isLockedError, setLocked } from "./sessionLockState";
 import {
   EXPIRED_NOTICE,
   applySession,
@@ -33,6 +34,10 @@ export function refreshSession() {
         await pauseForBroadcast();
         return session;
       } catch (error) {
+        if (isLockedError(error)) {
+          setLocked(true);
+          throw error;
+        }
         if (error.status === 401) {
           applySession(null, EXPIRED_NOTICE);
           broadcastLogout(EXPIRED_NOTICE);

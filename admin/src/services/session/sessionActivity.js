@@ -10,7 +10,18 @@ import {
   setNextRetryAt,
   setSessionHook,
 } from "./sessionStore";
+import { postAuth } from "../authRequest";
+import {
+  SESSION_LOCK_MS,
+  isLocked,
+  isLockedError,
+  setLocked,
+} from "./sessionLockState";
 import { expireIdleSession, syncSessionTimers } from "./sessionTimers";
+
+// El servidor solo cuenta como actividad este aviso (las consultas automáticas no):
+// se envía como mucho una vez por minuto, con un envío final para el último tramo.
+export const ACTIVITY_PING_MS = 60_000;
 
 const ACTIVITY_EVENTS = [
   "pointerdown",
@@ -24,6 +35,34 @@ const ACTIVITY_EVENTS = [
 
 let lastBroadcastAt = 0;
 let listeningActivity = false;
+let lastPingAt = 0;
+let trailingPing = null;
+
+function sendActivityPing() {
+  const current = getSession();
+  if (!current || isLocked()) return;
+  lastPingAt = Date.now();
+  postAuth("activity", {}, 204, current.csrfToken, current.accessToken).catch(
+    (error) => {
+      if (isLockedError(error)) setLocked(true);
+      else if (error.status === 401 || error.status === 403) lastPingAt = 0;
+    },
+  );
+}
+
+function scheduleActivityPing(now) {
+  if (now - lastPingAt >= ACTIVITY_PING_MS) {
+    clearTimeout(trailingPing);
+    trailingPing = null;
+    sendActivityPing();
+    return;
+  }
+  if (trailingPing) return;
+  trailingPing = setTimeout(() => {
+    trailingPing = null;
+    sendActivityPing();
+  }, lastPingAt + ACTIVITY_PING_MS - now);
+}
 
 function onActivity(event) {
   const current = getSession();
@@ -45,7 +84,14 @@ function onActivity(event) {
     expireIdleSession();
     return;
   }
+  // Bloqueado: mover el ratón no reabre el panel; solo el código del autenticador.
+  if (isLocked()) return;
+  if (now - getLastActivityAt() >= SESSION_LOCK_MS) {
+    setLocked(true);
+    return;
+  }
   setLastActivityAt(now);
+  scheduleActivityPing(now);
   if (now - lastBroadcastAt > 5_000) {
     lastBroadcastAt = now;
     broadcastActivity(now);
@@ -68,11 +114,17 @@ function setActivityListeners(enabled) {
 
 setSessionHook((session) => {
   setActivityListeners(Boolean(session));
+  if (!session) {
+    clearTimeout(trailingPing);
+    trailingPing = null;
+    lastPingAt = 0;
+  }
   syncSessionTimers(session);
 });
 
 export function acceptSession(session) {
   setLastActivityAt(Date.now());
+  lastPingAt = Date.now();
   setNextRetryAt(0);
   applySession(session, "");
   broadcastSession(session, getLastActivityAt());

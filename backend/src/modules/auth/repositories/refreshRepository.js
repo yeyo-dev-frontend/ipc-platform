@@ -1,6 +1,6 @@
 import { publicAdmin } from "../../admins/adminRepository.js";
 import { recordAudit } from "../../audit/auditRepository.js";
-import { isSessionActive } from "../sessionPolicy.js";
+import { isSessionActive, isSessionLocked } from "../sessionPolicy.js";
 
 export function createRefreshRepository(db) {
   return {
@@ -34,6 +34,8 @@ export function createRefreshRepository(db) {
           return { error: "REFRESH_REUSED" };
         }
         if (!isSessionActive(session)) return { error: "INVALID_REFRESH" };
+        // Bloqueada por inactividad: no se renueva; solo el desbloqueo con código la reabre.
+        if (isSessionLocked(session)) return { error: "SESSION_LOCKED" };
         await tx.refreshToken.update({ where: { id: token.id }, data: { usedAt: new Date() } });
         await tx.refreshToken.create({ data: { sessionId: session.id, tokenHash: nextHash } });
         await tx.session.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } });

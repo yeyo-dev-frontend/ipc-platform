@@ -50,7 +50,14 @@ export async function createAuthService(repository, config) {
       return invitations.register(actor, input, requestId, proof);
     },
     ...(await createLoginService(repository, mfa)),
-    ...createRefreshService(repository, tokens),
+    ...createRefreshService(repository, tokens, config),
+    markActive: (actor) => repository.markActive(actor.sessionId),
+    // Auditoría: contraseña + código nuevo abren una ventana breve para esta sesión.
+    async openAudit(actor, data, requestId) {
+      const proof = await recovery.verifyActor(actor, data);
+      return { unlockedUntil: await repository.openAudit(actor, proof, requestId) };
+    },
+    closeAudit: (actor) => repository.closeAudit(actor.sessionId),
     async authenticate(token) {
       const claims = await tokens.verify(token);
       const actor = await repository.session(claims.sid, claims.sub);

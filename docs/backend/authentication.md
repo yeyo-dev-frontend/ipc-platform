@@ -75,6 +75,10 @@ CSRF es un HMAC ligado al identificador de sesión, con clave derivada de JWT_SE
 
 Tras recargar el panel, el access token en memoria desaparece. El flujo es GET /csrf con cookies → POST /refresh con cookies y CSRF → guardar el nuevo JWT en memoria. No hace falta enviar un JWT vencido para renovar. Logout usa refresh + CSRF, por lo que también funciona con access token vencido. Un origen externo no recibe permiso CORS para leer los secretos.
 
+## Bloqueo por inactividad
+
+Tras 10 minutos sin actividad real (`sessions.activeAt`, que solo cambia con `POST /auth/activity`, el inicio de sesión o el desbloqueo), las rutas autenticadas y `POST /refresh` responden `423 SESSION_LOCKED`; `GET /csrf` sigue disponible para que la pantalla de bloqueo funcione tras recargar. `POST /unlock { code }` (cookie de renovación + CSRF) exige un código TOTP nuevo, rota el refresh y entrega un JWT nuevo. Cinco códigos erróneos en 15 minutos y el siguiente intento revoca la sesión (`401 UNLOCK_BLOCKED`). A los 30 minutos la sesión vence como antes.
+
 ## Cuentas y controles conservados
 
 Solo admin registra cuentas. Bootstrap interno crea la primera, sin sobrescribir existentes. Activación de 24 horas y un solo uso; contraseñas de 15–128 caracteres con Argon2id (19 MiB, dos iteraciones, paralelismo 1). Registro entrega el código al administrador para que lo comparta privadamente tras verificar identidad; no envía correo ni verifica su propiedad.

@@ -22,3 +22,17 @@ export async function requestRefresh(csrfToken) {
     throw error;
   }
 }
+
+export async function requestUnlock(csrfToken, code) {
+  const token = csrfToken || (await fetchCsrf());
+  try {
+    return parseSession(await postAuth("unlock", { code }, 200, token));
+  } catch (error) {
+    if (error.status === 403 && csrfToken) {
+      return parseSession(
+        await postAuth("unlock", { code }, 200, await fetchCsrf()),
+      );
+    }
+    throw error;
+  }
+}

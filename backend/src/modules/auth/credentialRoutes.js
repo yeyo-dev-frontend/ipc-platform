@@ -1,7 +1,7 @@
 import { readInput } from "../../middleware/readInput.js";
 import { Hono } from "hono";
 import { AppError } from "../../middleware/errors.js";
-import { loginSchema, verifyMfaSchema } from "./authSchema.js";
+import { loginSchema, unlockSchema, verifyMfaSchema } from "./authSchema.js";
 import { readRefreshCookie, sendTokens, clearAuthCookies } from "./authCookies.js";
 
 export function createCredentialRoutes(service, config, throttle) {
@@ -37,6 +37,22 @@ export function createCredentialRoutes(service, config, throttle) {
       const result = await service.refresh(
         readRefreshCookie(c),
         c.req.header("X-CSRF-Token"),
+        c.get("requestId"),
+      );
+      return sendTokens(c, result, config);
+    } catch (error) {
+      if (error.status === 401) clearAuthCookies(c, config);
+      throw error;
+    }
+  });
+  routes.post("/unlock", async (c) => {
+    await service.throttleRefresh(c.get("clientIp"));
+    const data = await readInput(c, unlockSchema);
+    try {
+      const result = await service.unlock(
+        readRefreshCookie(c),
+        c.req.header("X-CSRF-Token"),
+        data.code,
         c.get("requestId"),
       );
       return sendTokens(c, result, config);

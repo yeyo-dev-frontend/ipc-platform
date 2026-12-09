@@ -1,4 +1,5 @@
 import { createAdminClient, downloadAdminFile } from "./adminClient";
+import { getSession } from "./session";
 
 const request = createAdminClient("admin/audit");
 
@@ -25,3 +26,23 @@ export const exportAuditCsv = (params) =>
     "auditoria-ipc.csv",
     "No se pudo descargar el archivo CSV de auditoría. Inténtalo de nuevo.",
   );
+
+// Auditoría se abre con contraseña + código nuevo y se cierra al salir del área.
+export const openAuditAccess = (proof) => request("/access", "POST", proof);
+export const closeAuditAccess = () => request("/access", "DELETE", {}, 204);
+
+// Al cerrar o recargar la pestaña: keepalive deja salir la petición aunque la página se descargue.
+export function closeAuditAccessOnExit() {
+  const session = getSession();
+  if (!session) return;
+  fetch("/api/v1/admin/audit/access", {
+    method: "DELETE",
+    keepalive: true,
+    credentials: "same-origin",
+    headers: {
+      Authorization: "Bearer " + session.accessToken,
+      "X-IPC-Client": "admin",
+      "X-CSRF-Token": session.csrfToken,
+    },
+  }).catch(() => {});
+}
