@@ -1,4 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+// Desvanece el borde por el que quedan pestañas ocultas, para que se note
+// que la barra se puede deslizar.
+function edgeMask({ start, end }) {
+  if (!start && !end) return undefined;
+  const from = start ? "transparent 0, #000 2.5rem" : "#000 0";
+  const to = end ? "#000 calc(100% - 2.5rem), transparent 100%" : "#000 100%";
+  const value = `linear-gradient(to right, ${from}, ${to})`;
+  return { maskImage: value, WebkitMaskImage: value };
+}
 
 export function TabsBar({
   tabs,
@@ -10,6 +20,22 @@ export function TabsBar({
   className = "mt-5",
 }) {
   const buttonRefs = useRef([]);
+  const stripRef = useRef(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const measure = useCallback(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    const next = { start: strip.scrollLeft > 2, end: strip.scrollLeft < max - 2 };
+    setEdges((current) =>
+      current.start === next.start && current.end === next.end ? current : next,
+    );
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure, tabs.length]);
   const activeIndex = tabs.findIndex((tab) => tab.id === active);
 
   // En pantallas estrechas la barra se desplaza en horizontal: mantener visible la pestaña activa.
@@ -36,10 +62,16 @@ export function TabsBar({
 
   return (
     <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={`flex snap-x scroll-px-1.5 gap-1.5 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-card p-1.5 [scrollbar-width:none] lg:flex-wrap lg:gap-2 lg:overflow-visible [&::-webkit-scrollbar]:hidden ${className}`.trim()}
+      className={`rounded-xl border border-line bg-card p-1.5 ${className}`.trim()}
     >
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        ref={stripRef}
+        onScroll={measure}
+        style={edgeMask(edges)}
+        className="flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:flex-wrap lg:gap-2 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+      >
       {tabs.map((tab, index) => {
         const selected = active === tab.id;
         const count =
@@ -79,6 +111,7 @@ export function TabsBar({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

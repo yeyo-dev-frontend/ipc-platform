@@ -119,7 +119,12 @@ export function DocumentSlotCard({
           </div>
         ) : (
           <div className="rounded-lg border border-dashed border-line bg-surface/60 p-3 text-center font-poppins text-xs text-muted">
-            Arrastra un PDF aquí o pulsa «Subir PDF» (máx. 10 MB)
+            <span className="pointer-coarse:hidden">
+              Arrastra un PDF aquí o pulsa «Subir PDF» (máx. 10 MB)
+            </span>
+            <span className="hidden pointer-coarse:inline">
+              Pulsa «Subir PDF» para elegir el archivo (máx. 10 MB)
+            </span>
           </div>
         )}
 

@@ -122,7 +122,7 @@ export function DocumentsPanel() {
         {data?.counts && (
           <div className="flex flex-wrap gap-2">
             <Badge
-              variant="success"
+              variant={data.counts.all > 0 && data.counts.published === data.counts.all ? "success" : "neutral"}
               text={`${data.counts.published} de ${data.counts.all} publicados`}
             />
             {data.counts.drafts > 0 && (
