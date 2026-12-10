@@ -37,11 +37,13 @@ export function AuthenticatorSetup({ provisioningUri, secret }) {
             : "En Authy u otra aplicación autenticadora, añade una cuenta y escanea este QR."
         }
       />
-      <div className="my-4 inline-block rounded-xl border border-line bg-white p-2.5">
+      {/* El QR ya trae su margen blanco: el marco solo lo centra y redondea. */}
+      <div className="my-4 flex justify-center">
         <Image
           src={failed ? null : source}
           alt="QR para configurar el autenticador de IPC"
-          className="aspect-square w-[min(100%,220px)] rounded-lg bg-blue-dark"
+          transparent
+          className="aspect-square w-[min(100%,240px)] rounded-xl border border-line"
           loading="eager"
           onError={() =>
             setResult({ uri: provisioningUri, source: null, failed: true })
