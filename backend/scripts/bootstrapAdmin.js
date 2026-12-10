@@ -20,7 +20,12 @@ try {
   const service = await createInvitationService(createAuthRepository(db));
   const result = reissue ? await service.reissue(data.email) : await service.bootstrap(data);
   console.log(
-    "Cuenta pendiente creada. Actívala en POST /api/v1/auth/activate dentro de 24 horas.",
+    reissue
+      ? "Nuevo código de activación emitido; los anteriores dejan de servir."
+      : `Cuenta de administración creada para ${data.email}.`,
+  );
+  console.log(
+    "Actívala en el panel (/admin → «Activar cuenta con código») dentro de 24 horas: ahí se elige la contraseña y se configura el autenticador.",
   );
   console.log("Código privado de un solo uso (no guardarlo en Git ni compartir capturas):");
   console.log(result.activationToken);
