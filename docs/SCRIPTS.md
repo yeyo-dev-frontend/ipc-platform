@@ -107,6 +107,8 @@ Este flujo es de desarrollo. El wrapper de reset está limitado al nombre ipc_ba
 
 En backend/ los equivalentes son pnpm admin:bootstrap, pnpm admin:activation y pnpm test. No se creó una cuenta real automáticamente.
 
+Con la base vacía (despliegue nuevo o base borrada): 1) `pnpm db:deploy` y `pnpm db:generate`; 2) `pnpm admin:bootstrap` (nombre y correo; muestra un código de 24 h); 3) en el panel, «Activar cuenta con código»: se elige la contraseña y se configura el autenticador. Si el código vence, `pnpm admin:activation`. Si el único administrador ya activo pierde la contraseña o el autenticador, `pnpm --filter backend admin:recover` (terminal interactiva; código de 15 min).
+
 La base de pruebas se creó en WSL con propietario ipc_backend_app. En otro equipo debe crearla el operador PostgreSQL antes de probar:
 `sudo -u postgres createdb --owner=ipc_backend_app ipc_backend_auth_test`.
 El ejecutor toma credenciales de DATABASE_URL, exige host local y reemplaza el nombre por esta base de pruebas. No elimina migraciones ni modifica ipc_backend_dev.
