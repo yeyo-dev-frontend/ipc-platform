@@ -16,54 +16,20 @@ import {
   useUnsavedChanges,
 } from "../../../context/unsavedChangesContext";
 import {
-  cleanHighlights,
   normalizeEventErrors,
   validateEventForm,
   focusEventError,
   EVENT_DESCRIPTION_MAX,
-  EVENT_HIGHLIGHTS_MAX,
 } from "../../../helpers/eventFormErrors";
-import { StringListEditor } from "../../molecules/careers/stringListEditor";
+import { toLimaInputValue } from "../../../helpers/eventDates";
 import {
-  fromLimaInputValue,
-  toLimaInputValue,
-} from "../../../helpers/eventDates";
-
-const TRACKED_FIELDS = [
-  "title",
-  "startsAt",
-  "endsAt",
-  "location",
-  "description",
-  "featured",
-];
-
-function buildFormSnapshot(form, currentImage, highlights) {
-  const fields = [...new FormData(form)].filter(([name]) =>
-    TRACKED_FIELDS.includes(name),
-  );
-  return JSON.stringify({
-    fields,
-    highlights: cleanHighlights(highlights),
-    url: currentImage.url,
-    crop: currentImage.crop ?? { x: 50, y: 50, zoom: 1 },
-  });
-}
-
-// Valores actuales del formulario para la vista previa.
-function readValues(form, image, highlights) {
-  const fields = new FormData(form);
-  return {
-    title: String(fields.get("title") ?? ""),
-    location: String(fields.get("location") ?? ""),
-    description: String(fields.get("description") ?? ""),
-    startsAt: String(fields.get("startsAt") ?? form.elements.namedItem("startsAt")?.value ?? ""),
-    endsAt: String(fields.get("endsAt") ?? form.elements.namedItem("endsAt")?.value ?? ""),
-    featured: fields.get("featured") === "on",
-    highlights: cleanHighlights(highlights),
-    image,
-  };
-}
+  EVENT_TRACKED_FIELDS,
+  buildEventPayload,
+  buildEventSnapshot,
+  readEventValues,
+} from "../../../helpers/eventFormValues";
+import { EventDateFields } from "../../molecules/events/eventDateFields";
+import { EventHighlightsField } from "../../molecules/events/eventHighlightsField";
 
 export function EventForm({ event: original, onSaved, onCancel, onValuesChange }) {
   // En un evento publicado se edita una copia: lo publicado más los cambios
@@ -89,19 +55,19 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
   const [error, setError] = useState("");
   const confirmExit = useDraftGuard(dirty, busy);
   function trackChanges(nextImage = image, nextHighlights = highlights) {
-    const snapshot = buildFormSnapshot(formRef.current, nextImage, nextHighlights);
+    const snapshot = buildEventSnapshot(formRef.current, nextImage, nextHighlights);
     initialSnapshot.current ??= snapshot;
     setDirty(Boolean(nextImage.file) || snapshot !== initialSnapshot.current);
-    onValuesChange?.(readValues(formRef.current, nextImage, nextHighlights));
+    onValuesChange?.(readEventValues(formRef.current, nextImage, nextHighlights));
   }
   useEffect(() => {
-    initialSnapshot.current ??= buildFormSnapshot(
+    initialSnapshot.current ??= buildEventSnapshot(
       formRef.current,
       initialImageRef.current,
       initialHighlightsRef.current,
     );
     onValuesChange?.(
-      readValues(formRef.current, initialImageRef.current, initialHighlightsRef.current),
+      readEventValues(formRef.current, initialImageRef.current, initialHighlightsRef.current),
     );
     // Solo al montar: los cambios llegan por trackChanges.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,8 +76,6 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
     if (!busy && (error || Object.keys(fieldErrors).length))
       focusEventError(formRef.current, fieldErrors);
   }, [fieldErrors, error, busy]);
-  const originalTime = toLimaInputValue(event?.startsAt);
-  const originalEnd = toLimaInputValue(event?.endsAt);
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
@@ -121,31 +85,12 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
       setError("Revisa los campos indicados antes de guardar.");
       return;
     }
-    const fields = new FormData(e.currentTarget);
-    const data = Object.fromEntries(
-      [
-        "title",
-        "startsAt",
-        "endsAt",
-        "location",
-        "description",
-        "featured",
-      ].map((name) => [name, fields.get(name)]),
-    );
-    data.featured = data.featured === "on";
-    data.imageCrop = image.crop ?? { x: 50, y: 50, zoom: 1 };
-    data.imageUrl = image.url.trim() || null;
-    data.highlights = cleanHighlights(highlights);
-    data.startsAt = fromLimaInputValue(
-      data.startsAt,
-      originalTime,
-      event?.startsAt,
-    );
-    data.endsAt = fromLimaInputValue(data.endsAt, originalEnd, event?.endsAt);
-    if (isPublished) {
-      delete data.startsAt;
-      delete data.endsAt;
-    }
+    const data = buildEventPayload(new FormData(e.currentTarget), {
+      image,
+      highlights,
+      event,
+      isPublished,
+    });
     setBusy(true);
     setError("");
     try {
@@ -173,7 +118,7 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
       noValidate
       aria-busy={busy}
       onChange={(event) => {
-        if (TRACKED_FIELDS.includes(event.target.name)) trackChanges();
+        if (EVENT_TRACKED_FIELDS.includes(event.target.name)) trackChanges();
       }}
       onSubmit={submit}
       className={surfaceClass({ className: "grid min-w-0 gap-4" })}
@@ -207,33 +152,12 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
           maxLength={160}
           required
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field
-            label="Inicio (hora de Lima)"
-            name="startsAt"
-            errorMessage={fieldErrors.startsAt}
-            type="datetime-local"
-            defaultValue={originalTime}
-            disabled={isPublished}
-            required
-          />
-          <Field
-            label="Finalización (hora de Lima)"
-            name="endsAt"
-            type="datetime-local"
-            defaultValue={originalEnd}
-            errorMessage={fieldErrors.endsAt}
-            disabled={isPublished}
-            required
-          />
-          {isPublished && (
-            <Paragraph
-              size="sm"
-              className="sm:col-span-2"
-              text="La fecha de un evento publicado se cambia con «Reprogramar» o «Posponer», para que la web muestre el aviso del cambio."
-            />
-          )}
-        </div>
+        <EventDateFields
+          startsAt={toLimaInputValue(event?.startsAt)}
+          endsAt={toLimaInputValue(event?.endsAt)}
+          errors={fieldErrors}
+          locked={isPublished}
+        />
         <Field
           label="Lugar"
           name="location"
@@ -260,39 +184,15 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
           }}
           disabled={busy}
         />
-        <fieldset className="grid gap-2.5">
-          <legend className="mb-1 font-poppins text-sm font-semibold text-ink">
-            Puntos destacados (opcional, hasta {EVENT_HIGHLIGHTS_MAX})
-          </legend>
-          <StringListEditor
-            itemLabel="Punto"
-            items={highlights}
-            maxItems={EVENT_HIGHLIGHTS_MAX}
-            fieldPrefix="highlights"
-            fieldErrors={{}}
-            disabled={busy}
-            onChange={(next) => {
-              setHighlights(next);
-              trackChanges(image, next);
-            }}
-          />
-          <Paragraph
-            size="sm"
-            text={
-              highlights.length < EVENT_HIGHLIGHTS_MAX
-                ? "Pulsa Enter al final de un punto para añadir otro."
-                : "Ya tienes los cuatro puntos posibles."
-            }
-          />
-          {fieldErrors.highlights && (
-            <Paragraph
-              role="alert"
-              size="sm"
-              variant="danger"
-              text={fieldErrors.highlights}
-            />
-          )}
-        </fieldset>
+        <EventHighlightsField
+          items={highlights}
+          errorMessage={fieldErrors.highlights}
+          disabled={busy}
+          onChange={(next) => {
+            setHighlights(next);
+            trackChanges(image, next);
+          }}
+        />
         <CheckboxField
           name="featured"
           defaultChecked={event?.featured ?? false}
