@@ -27,7 +27,12 @@ export function createMailer(config, { transport } = {}) {
           await transporter.sendMail({ from: mail?.from, ...message });
           return true;
         } catch (error) {
-          logError("mail.failed", error, { template: message.template });
+          // responseCode/command (p. ej. 535 en AUTH) ayudan a diagnosticar sin exponer datos.
+          logError("mail.failed", error, {
+            template: message.template,
+            ...(error?.responseCode && { smtpCode: error.responseCode }),
+            ...(typeof error?.command === "string" && { smtpCommand: error.command }),
+          });
           return false;
         }
       },
