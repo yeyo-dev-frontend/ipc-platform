@@ -185,10 +185,20 @@ export function createImageRepository(db, { retentionDays = 7 } = {}) {
             select,
           }),
         ]);
-        usageMap = rows.length ? await collectUsages(db, rows.map((row) => row.id)) : new Map();
+        usageMap = rows.length
+          ? await collectUsages(
+              db,
+              rows.map((row) => row.id),
+            )
+          : new Map();
       } else {
         const all = await db.image.findMany({ where, orderBy, take: LIBRARY_SCAN_LIMIT, select });
-        usageMap = all.length ? await collectUsages(db, all.map((row) => row.id)) : new Map();
+        usageMap = all.length
+          ? await collectUsages(
+              db,
+              all.map((row) => row.id),
+            )
+          : new Map();
         const matches = all.filter((row) => {
           const { usages } = usageMap.get(row.id);
           if (usage === "used" && !usages.length) return false;

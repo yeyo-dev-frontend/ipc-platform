@@ -420,7 +420,10 @@ test("Medios: filtros «En uso / Sin usar», búsqueda por lugar de uso y fecha 
 
     // Sin tildes ni mayúsculas, sobre el nombre de lo que la usa.
     const found = (await list("q=nandues")).body.data;
-    assert.deepEqual(found.items.map((item) => item.id), [used.id]);
+    assert.deepEqual(
+      found.items.map((item) => item.id),
+      [used.id],
+    );
     assert.equal(found.total, 1);
     assert.equal(found.items[0].deleteAfter, null);
   } finally {

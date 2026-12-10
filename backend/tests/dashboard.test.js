@@ -44,10 +44,20 @@ test("Escritorio: pendientes por rol con contadores de cada área", async () => 
 
     const adminSession = await ctx.login();
     const eventsSession = await createActiveStaff(
-      ctx, adminSession, adminIds, "Eventos Escritorio", "dash-events@example.test", "events",
+      ctx,
+      adminSession,
+      adminIds,
+      "Eventos Escritorio",
+      "dash-events@example.test",
+      "events",
     );
     const admissionsSession = await createActiveStaff(
-      ctx, adminSession, adminIds, "Admisión Escritorio", "dash-admissions@example.test", "admissions",
+      ctx,
+      adminSession,
+      adminIds,
+      "Admisión Escritorio",
+      "dash-admissions@example.test",
+      "admissions",
     );
 
     const before = await getPending(adminSession);
