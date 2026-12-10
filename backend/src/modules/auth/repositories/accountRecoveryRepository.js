@@ -47,6 +47,7 @@ export function createAccountRecoveryRepository(db) {
           target.id,
           requestId,
         );
+        return { name: target.name, email: target.email, role: target.role };
       });
     },
     async redeemRecovery(resetHash, passwordHash, requestId) {
@@ -81,6 +82,7 @@ export function createAccountRecoveryRepository(db) {
           adminId,
           requestId,
         );
+        return { name: admin.name, email: admin.email };
       });
     },
   };

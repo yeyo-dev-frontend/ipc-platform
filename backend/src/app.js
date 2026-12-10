@@ -46,6 +46,7 @@ import { createImageRoutes, createImageUploadRoutes } from "./modules/media/imag
 
 import { createLocalImageStorage } from "./infrastructure/storage/localImageStorage.js";
 import { createLocalDocumentStorage } from "./infrastructure/storage/localDocumentStorage.js";
+import { createMailer } from "./infrastructure/mail/mailer.js";
 
 export async function createApp({
   db,
@@ -53,9 +54,10 @@ export async function createApp({
   clientIp,
   storage = createLocalImageStorage(config.mediaDirectory),
   documentStorage = createLocalDocumentStorage(config.documentDirectory),
+  mailer = createMailer(config),
 }) {
   const app = new Hono();
-  const service = await createAuthService(createAuthRepository(db), config);
+  const service = await createAuthService(createAuthRepository(db), config, mailer);
   app.use("*", async (c, next) => {
     c.set("requestId", randomUUID());
     c.header("X-Request-Id", c.get("requestId"));

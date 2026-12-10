@@ -34,6 +34,8 @@ for (const args of [
     "tests/jwt.test.js",
     "tests/mfa.test.js",
     "tests/accountRecovery.test.js",
+    "tests/accountEmails.test.js",
+    "tests/mail.test.js",
     "tests/middlewareScope.test.js",
     "tests/readInput.test.js",
     "tests/config.test.js",

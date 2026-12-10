@@ -1,6 +1,7 @@
 import { surfaceClass } from "../../../helpers/surface";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearRecoveryPending } from "../../../services/session";
+import { clearAccessLink, parseAccessLink } from "../../../helpers/accessLink";
 import { RECOVERY_KEY } from "../../../services/session/recoveryPending";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
@@ -12,7 +13,12 @@ import { MfaForm } from "./mfaForm";
 import { RecoveryCodes } from "./recoveryCodes";
 
 export function AccessForm({ onAuthenticated, initialNotice }) {
-  const [activating, setActivating] = useState(false);
+  // Si se llega desde el enlace del correo, abre directamente activar o recuperar.
+  const [link] = useState(() => parseAccessLink(window.location.hash));
+  useEffect(() => {
+    if (link) clearAccessLink();
+  }, [link]);
+  const [activating, setActivating] = useState(link?.mode ?? false);
   const [challenge, setChallenge] = useState(null);
   const [verified, setVerified] = useState(null);
   const [localNotice, setLocalNotice] = useState(null);
@@ -101,6 +107,7 @@ export function AccessForm({ onAuthenticated, initialNotice }) {
       ) : activating ? (
         <ActivateForm
           recovering={activating === "recover"}
+          initialToken={link?.mode === activating ? link.token : ""}
           onActivated={back}
           onBack={back}
         />
@@ -127,7 +134,7 @@ export function AccessForm({ onAuthenticated, initialNotice }) {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-4">
             <Button
               variant="link"
-              text="Activar cuenta con código"
+              text="Activar cuenta"
               onClick={() => {
                 setNotice("");
                 setActivating("activate");

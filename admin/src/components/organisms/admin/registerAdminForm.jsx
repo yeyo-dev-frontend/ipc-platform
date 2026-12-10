@@ -51,7 +51,7 @@ export function RegisterAdminForm({ onIssued, onCancel }) {
         />
         <Paragraph
           size="sm"
-          text="Recibirás un código de activación (válido 24 horas) para entregárselo a la persona."
+          text="Le enviaremos a su correo un enlace para activar la cuenta (válido 24 horas). Solo podrá activarla si el correo es real."
         />
       </div>
       <form onSubmit={submit} aria-busy={busy} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

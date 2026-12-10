@@ -29,6 +29,12 @@ export function parseConfig(source) {
       HOST: z.string().trim().min(1).default("127.0.0.1"),
       TRUST_PROXY: z.string().default(""),
       ADMIN_ORIGIN: z.string().url().default("http://localhost:5174"),
+      MAIL_SMTP_HOST: z.string().trim().optional(),
+      MAIL_SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+      MAIL_SMTP_SECURE: z.enum(["true", "false"]).optional(),
+      MAIL_SMTP_USER: z.string().optional(),
+      MAIL_SMTP_PASSWORD: z.string().optional(),
+      MAIL_FROM: z.string().trim().optional(),
     })
     .safeParse(source);
   if (!result.success)
@@ -58,6 +64,8 @@ export function parseConfig(source) {
     throw new Error("En producción ADMIN_ORIGIN debe usar https://.");
   }
   return {
+    mail: parseMail(env),
+    nodeEnv: env.NODE_ENV,
     mediaDirectory: env.MEDIA_DIRECTORY,
     documentDirectory: env.DOCUMENT_DIRECTORY,
     mediaRetentionDays: env.MEDIA_RETENTION_DAYS,
@@ -71,5 +79,25 @@ export function parseConfig(source) {
     production,
     jwtSecret: env.JWT_SECRET,
     mfaEncryptionKey: env.MFA_ENCRYPTION_KEY,
+  };
+}
+
+// Correo saliente opcional: sin MAIL_SMTP_HOST el sistema funciona como antes
+// (el panel muestra los códigos para entregarlos a mano).
+function parseMail(env) {
+  if (!env.MAIL_SMTP_HOST) return null;
+  if (!env.MAIL_FROM) {
+    throw new Error("Con MAIL_SMTP_HOST también hay que indicar MAIL_FROM (remitente).");
+  }
+  if (Boolean(env.MAIL_SMTP_USER) !== Boolean(env.MAIL_SMTP_PASSWORD)) {
+    throw new Error("MAIL_SMTP_USER y MAIL_SMTP_PASSWORD van juntos.");
+  }
+  return {
+    host: env.MAIL_SMTP_HOST,
+    port: env.MAIL_SMTP_PORT,
+    secure: env.MAIL_SMTP_SECURE ? env.MAIL_SMTP_SECURE === "true" : env.MAIL_SMTP_PORT === 465,
+    user: env.MAIL_SMTP_USER || null,
+    password: env.MAIL_SMTP_PASSWORD || null,
+    from: env.MAIL_FROM,
   };
 }

@@ -6,11 +6,13 @@ import { createInvitationService } from "./invitationService.js";
 import { createLoginService } from "./loginService.js";
 import { createRefreshService } from "./refreshService.js";
 
-export async function createAuthService(repository, config) {
+const disabledMailer = { send: async () => false };
+
+export async function createAuthService(repository, config, mailer = disabledMailer) {
   const tokens = createAccessTokenService(config);
   const mfa = createMfaService(repository, tokens, config);
-  const recovery = createAccountRecoveryService(repository, config);
-  const invitations = createInvitationService(repository);
+  const recovery = createAccountRecoveryService(repository, config, mailer);
+  const invitations = createInvitationService(repository, { mailer, origin: config.origin });
   // Separa la prueba de reautenticación (contraseña + TOTP) del resto de la entrada.
   const prove = async (actor, { password, code, ...input }) => ({
     proof: await recovery.verifyActor(actor, { password, code }),
@@ -40,11 +42,13 @@ export async function createAuthService(repository, config) {
         expiresAt,
         requestId,
       );
-      return { admin, activationToken, expiresAt };
+      return invitations.deliverInvitation({ admin, activationToken, expiresAt }, "reactivation");
     },
     ...mfa,
     ...recovery,
-    ...invitations,
+    bootstrap: invitations.bootstrap,
+    reissue: invitations.reissue,
+    activate: invitations.activate,
     async register(actor, data, requestId) {
       const { proof, input } = await prove(actor, data);
       return invitations.register(actor, input, requestId, proof);
