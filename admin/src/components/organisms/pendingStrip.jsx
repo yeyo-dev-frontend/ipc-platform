@@ -8,8 +8,8 @@ import { Paragraph } from "../atoms/paragraph";
 import { Title } from "../atoms/titles";
 
 const TONES = {
-  danger: { bar: "bg-[#f87171]", count: "text-[#fca5a5]" },
-  warning: { bar: "bg-[#f59e0b]", count: "text-[#fbbf24]" },
+  danger: { bar: "bg-danger-light", count: "text-danger-soft" },
+  warning: { bar: "bg-warning", count: "text-warning-light" },
   info: { bar: "bg-blue-light/70", count: "text-blue-light" },
 };
 
@@ -34,7 +34,7 @@ export function PendingStrip() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Title level="h2" id="pending-heading" text="Pendientes" />
         {upToDate && (
-          <span className="inline-flex items-center gap-1.5 font-poppins text-sm font-semibold text-[#6ee7b7]">
+          <span className="inline-flex items-center gap-1.5 font-poppins text-sm font-semibold text-success-soft">
             <FiCheckCircle aria-hidden="true" />
             Todo al día
           </span>

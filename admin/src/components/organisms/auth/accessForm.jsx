@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearRecoveryPending } from "../../../services/session";
 import { RECOVERY_KEY } from "../../../services/session/recoveryPending";
@@ -65,7 +66,7 @@ export function AccessForm({ onAuthenticated, initialNotice }) {
   const isSuccessNotice = notice?.startsWith("Cuenta activada");
 
   return (
-    <section className="w-[min(100%,430px)] rounded-xl border border-line bg-card p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:p-8">
+    <section className={surfaceClass({ padding: "xl", className: "w-[min(100%,430px)]" })}>
       <div className="flex items-center gap-2.5 border-b border-line pb-3">
         <div
           aria-hidden="true"

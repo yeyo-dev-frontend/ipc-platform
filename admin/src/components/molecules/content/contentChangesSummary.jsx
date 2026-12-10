@@ -1,3 +1,4 @@
+import { Paragraph } from "../../atoms/paragraph";
 import { FiGitCommit } from "react-icons/fi";
 import { countChanges, summarizeChanges } from "../../../helpers/contentChanges";
 
@@ -27,10 +28,10 @@ export function ContentChangesSummary({ live, draft }) {
       className="flex items-start gap-2.5 rounded-lg border border-line bg-soft/60 px-3.5 py-2.5 font-poppins text-sm"
     >
       <FiGitCommit aria-hidden="true" className="mt-0.5 shrink-0 text-base text-blue-light" />
-      <p className="min-w-0 text-ink/85">
+      <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="min-w-0 text-ink/85">
         <span className="font-semibold text-ink">Diferencias con la web: </span>
         {parts.join(" · ")}. Cada elemento lleva su etiqueta abajo.
-      </p>
+      </Paragraph>
     </div>
   );
 }

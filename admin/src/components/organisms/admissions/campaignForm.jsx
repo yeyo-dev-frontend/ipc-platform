@@ -16,7 +16,7 @@ import { Title } from "../../atoms/titles";
 import { Field } from "../../molecules/field";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { TextareaField } from "../../molecules/textareaField";
-import { CampaignBannerField } from "../../molecules/admissions/campaignBannerField";
+import { CampaignBannerField } from "./campaignBannerField";
 
 export function CampaignForm({
   campaign = null,
@@ -100,7 +100,7 @@ export function CampaignForm({
       className={
         inline
           ? "space-y-5"
-          : "mt-4 space-y-5 rounded-xl border border-line bg-card p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] sm:p-6"
+          : "mt-4 space-y-5 rounded-xl border border-line bg-card p-5 shadow-card sm:p-6"
       }
     >
       <div>
@@ -120,7 +120,7 @@ export function CampaignForm({
           size="sm"
           text={
             isPublished
-              ? "Los cambios se guardan como pendientes: /admissions sigue mostrando la versión actual hasta que pulses «Publicar cambios»."
+              ? "Los cambios se guardan como pendientes: la página de Admisión sigue mostrando la versión actual hasta que pulses «Publicar cambios»."
               : "Completa la información de la izquierda, la fecha del examen y el afiche completo. Se guardará como borrador único hasta que decidas publicarla."
           }
           className="mt-1"

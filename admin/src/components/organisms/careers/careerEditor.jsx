@@ -1,12 +1,12 @@
 import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { IMAGE_FRAMES } from "../../../helpers/imageFrames";
-import { Field } from "../field";
+import { Field } from "../../molecules/field";
 import { InlineImagePicker } from "../media/inlineImagePicker";
-import { TextareaField } from "../textareaField";
-import { CurriculumCyclesSection } from "./curriculumCyclesSection";
-import { EditorSection } from "./editorSection";
-import { PairListSection } from "./pairListSection";
-import { StringListEditor } from "./stringListEditor";
+import { TextareaField } from "../../molecules/textareaField";
+import { CurriculumCyclesSection } from "../../molecules/careers/curriculumCyclesSection";
+import { EditorSection } from "../../molecules/careers/editorSection";
+import { PairListSection } from "../../molecules/careers/pairListSection";
+import { StringListEditor } from "../../molecules/careers/stringListEditor";
 
 export function CareerEditor({ data, onChange, fieldErrors, disabled }) {
   const setField = (key) => (event) => {

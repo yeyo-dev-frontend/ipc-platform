@@ -1,3 +1,5 @@
+import { LoadingList } from "../../molecules/loadingList";
+import { surfaceClass } from "../../../helpers/surface";
 import { FiDownload, FiRefreshCw } from "react-icons/fi";
 import { inquiryElapsedInfo } from "../../../helpers/inquiryElapsedTime";
 import {
@@ -166,11 +168,11 @@ export function AdmissionsPanel({ admin }) {
       )}
 
       {!list && !error && (
-        <Paragraph role="status" text="Cargando consultas…" className="mt-4" />
+        <LoadingList label="Cargando consultas…" count={4} />
       )}
 
       {list && !list.inquiries.length && (
-        <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className={surfaceClass({ className: "mt-4" })}>
           <Paragraph text={emptyMessage} />
           {hasActiveFilters && (
             <Button

@@ -7,7 +7,7 @@ import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { CampaignForm } from "../../organisms/admissions/campaignForm";
+import { CampaignForm } from "./campaignForm";
 
 const PENDING_LABELS = {
   eyebrow: "etiqueta",
@@ -54,8 +54,8 @@ export function CurrentCampaignCard({
 
   return (
     <article
-      className={`mt-4 overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${
-        isPublished ? "border-l-[#34d399]" : "border-l-[#f59e0b]"
+      className={`mt-4 overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-card ${
+        isPublished ? "border-l-success-light" : "border-l-warning"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/65 px-5 py-3">
@@ -64,7 +64,7 @@ export function CurrentCampaignCard({
             variant={isPublished ? "success" : "warning"}
             text={
               isPublished
-                ? "Publicada en /admissions"
+                ? "Publicada en la página de Admisión"
                 : "En preparación (borrador)"
             }
           />
@@ -82,7 +82,7 @@ export function CurrentCampaignCard({
       </div>
 
       {hasPending && (
-        <div className="flex flex-col gap-3 border-b border-line bg-[#f59e0b]/10 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line bg-warning/10 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <Paragraph
             size="small"
             variant="ink"

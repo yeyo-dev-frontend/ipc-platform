@@ -61,7 +61,7 @@ export function LockScreen({ admin, onUnlocked }) {
         <div className="mb-8 flex justify-center text-white">
           <Brand />
         </div>
-        <div className="rounded-2xl border border-line bg-card p-6 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)] sm:p-7">
+        <div className="rounded-2xl border border-line bg-card p-6 shadow-float sm:p-7">
           <span className="mb-4 grid size-11 place-items-center rounded-full bg-blue-light/12 text-blue-light">
             <FiLock aria-hidden="true" className="size-5" />
           </span>

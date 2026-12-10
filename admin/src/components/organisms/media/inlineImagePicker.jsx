@@ -5,12 +5,12 @@ import { useImagePreview } from "../../../hooks/useImagePreview";
 import { uploadImage } from "../../../services/images";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
-import { Field } from "../field";
-import { ImageFramer } from "./imageFramer";
-import { ImageLightbox } from "./imageLightbox";
-import { LocalImageInput } from "./localImageInput";
+import { Field } from "../../molecules/field";
+import { ImageFramer } from "../../molecules/media/imageFramer";
+import { ImageLightbox } from "../../molecules/media/imageLightbox";
+import { LocalImageInput } from "../../molecules/media/localImageInput";
 import { MediaLibraryBrowser } from "./mediaLibraryBrowser";
-import { MediaSourceTabs } from "./mediaSourceTabs";
+import { MediaSourceTabs } from "../../molecules/media/mediaSourceTabs";
 
 const THUMB_SIZE = {
   md: "h-20 w-20",

@@ -1,3 +1,5 @@
+import { EditorHeader } from "../../molecules/editorHeader";
+import { PreviewSourceToggle } from "../../molecules/previewSourceToggle";
 import { useEffect, useRef, useState } from "react";
 import {
   FiClock,
@@ -5,6 +7,7 @@ import {
   FiEye,
   FiRotateCcw,
 } from "react-icons/fi";
+import { CONTENT_EDITORS } from "./editors/contentEditors";
 import { ContentLiveContext } from "../../../context/contentLiveContext";
 import { DraftSectionsContext } from "../../../context/draftSectionsContext";
 import {
@@ -14,25 +17,9 @@ import {
   summarizeChanges,
 } from "../../../helpers/contentChanges";
 import { contentStatusMeta } from "../../../helpers/contentMeta";
-import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { ActivitiesBlockEditor } from "../../molecules/content/editors/activitiesBlockEditor";
-import { AgreementsBlockEditor } from "../../molecules/content/editors/agreementsBlockEditor";
-import { AlumniStatsBlockEditor } from "../../molecules/content/editors/alumniStatsBlockEditor";
-import { ContactBlockEditor } from "../../molecules/content/editors/contactBlockEditor";
-import { FeesBlockEditor } from "../../molecules/content/editors/feesBlockEditor";
-import { GraduatesBlockEditor } from "../../molecules/content/editors/graduatesBlockEditor";
-import { HeroBlockEditor } from "../../molecules/content/editors/heroBlockEditor";
-import { IdentityBlockEditor } from "../../molecules/content/editors/identityBlockEditor";
-import { InfrastructureBlockEditor } from "../../molecules/content/editors/infrastructureBlockEditor";
-import { PrivacyBlockEditor } from "../../molecules/content/editors/privacyBlockEditor";
-import { ProcessBlockEditor } from "../../molecules/content/editors/processBlockEditor";
-import { StatsBlockEditor } from "../../molecules/content/editors/statsBlockEditor";
-import { TeamBlockEditor } from "../../molecules/content/editors/teamBlockEditor";
-import { TimelineBlockEditor } from "../../molecules/content/editors/timelineBlockEditor";
-import { WellbeingBlockEditor } from "../../molecules/content/editors/wellbeingBlockEditor";
 import { BlockLocations } from "../../molecules/content/blockLocations";
 import { ContentChangesSummary } from "../../molecules/content/contentChangesSummary";
 import { ContentPreview } from "../../molecules/content/contentPreview";
@@ -41,26 +28,7 @@ import { ContentRevisionHistory } from "../../molecules/content/contentRevisionH
 import { Field } from "../../molecules/field";
 import { ErrorBanner } from "../../molecules/errorBanner";
 import { StickyActionBar } from "../../molecules/stickyActionBar";
-import { TabsBar } from "../../molecules/tabsBar";
 import { useFeedback } from "../../../context/feedbackContext";
-
-const EDITORS = {
-  "site.contact": ContactBlockEditor,
-  "admissions.fees": FeesBlockEditor,
-  "home.stats": StatsBlockEditor,
-  "admissions.process": ProcessBlockEditor,
-  "about.identity": IdentityBlockEditor,
-  "home.agreements": AgreementsBlockEditor,
-  "about.timeline": TimelineBlockEditor,
-  "about.team": TeamBlockEditor,
-  "alumni.stats": AlumniStatsBlockEditor,
-  "alumni.graduates": GraduatesBlockEditor,
-  "studentLife.wellbeing": WellbeingBlockEditor,
-  "privacy.policy": PrivacyBlockEditor,
-  "home.hero": HeroBlockEditor,
-  "studentLife.activities": ActivitiesBlockEditor,
-  "studentLife.infrastructure": InfrastructureBlockEditor,
-};
 
 export function ContentBlockWorkspace({
   block,
@@ -121,7 +89,7 @@ export function ContentBlockWorkspace({
     focusable?.focus({ preventScroll: true });
   }, [fieldErrors, workspaceTab]);
 
-  const Editor = EDITORS[block.key];
+  const Editor = CONTENT_EDITORS[block.key];
   const status = contentStatusMeta(block);
   const canCompareLive = Boolean(block.publishedData);
   const live = liveContentData(block);
@@ -161,47 +129,25 @@ export function ContentBlockWorkspace({
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="institutional" text={block.sectionLabel} />
-              <Badge variant={status.variant} text={status.label} />
-              {dirty && (
-                <Badge
-                  variant="warning"
-                  text="Cambios sin guardar en memoria"
-                />
-              )}
-            </div>
-            <Title level="h3" text={block.title} />
-            <Paragraph
-              size="sm"
-              className="max-w-3xl"
-              text={block.description}
-            />
-          </div>
-          <BlockLocations blockKey={block.key} pages={block.pages} />
-        </div>
-
-        <TabsBar
-          className="mt-5"
-          ariaLabel="Modos del bloque de contenido"
-          active={workspaceTab}
-          disabled={busy}
-          onChange={onTabChange}
-          tabs={[
-            { id: "edit", label: "Editar", Icon: FiEdit3 },
-            { id: "preview", label: "Vista previa", Icon: FiEye },
-            {
-              id: "history",
-              label: "Historial",
-              Icon: FiClock,
-              count: block.revisionCount,
-            },
-          ]}
-        />
-      </div>
+      <EditorHeader
+        badges={[
+          { variant: "institutional", text: block.sectionLabel },
+          { variant: status.variant, text: status.label },
+        ]}
+        dirty={dirty}
+        title={block.title}
+        description={block.description}
+        aside={<BlockLocations blockKey={block.key} pages={block.pages} />}
+        tabsLabel="Modos del bloque de contenido"
+        activeTab={workspaceTab}
+        busy={busy}
+        onTabChange={onTabChange}
+        tabs={[
+          { id: "edit", label: "Editar", Icon: FiEdit3 },
+          { id: "preview", label: "Vista previa", Icon: FiEye },
+          { id: "history", label: "Historial", Icon: FiClock, count: block.revisionCount },
+        ]}
+      />
 
       <ErrorBanner
         error={error}
@@ -248,7 +194,7 @@ export function ContentBlockWorkspace({
                   disabled={busy}
                   onClick={onLoadDefaults}
                 >
-                  Cargar textos base
+                  Cargar el texto original del sitio
                 </Button>
 
                 {block.hasDraftChanges && (
@@ -262,7 +208,7 @@ export function ContentBlockWorkspace({
                         tone: "danger",
                         title: "¿Descartar el borrador?",
                         message:
-                          "Se borrarán los cambios guardados que aún no están en la web y el editor volverá a la versión publicada (o al contenido base).",
+                          "Se borrarán los cambios guardados que aún no están en la web y el editor volverá a la versión publicada (o al texto original del sitio).",
                         confirmText: "Descartar borrador",
                       });
                       if (accepted) await onDiscardDraft();
@@ -300,26 +246,7 @@ export function ContentBlockWorkspace({
             </div>
 
             {canCompareLive && (
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant={previewSource === "draft" ? "primary" : "secondary"}
-                  size="sm"
-                  onClick={() => setPreviewSource("draft")}
-                >
-                  Borrador actual
-                </Button>
-                <Button
-                  type="button"
-                  variant={
-                    previewSource === "published" ? "primary" : "secondary"
-                  }
-                  size="sm"
-                  onClick={() => setPreviewSource("published")}
-                >
-                  Publicado v{block.publishedVersion}
-                </Button>
-              </div>
+              <PreviewSourceToggle value={previewSource} onChange={setPreviewSource} />
             )}
           </div>
 

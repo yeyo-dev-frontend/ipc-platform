@@ -9,7 +9,7 @@ const variants = {
   card:
     "block rounded-md transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",
   button:
-    "inline-flex items-center justify-center gap-3 rounded-lg bg-blue px-5 py-3 font-poppins font-bold text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",
+    "inline-flex items-center justify-center gap-3 rounded-lg bg-blue px-5 py-3 font-poppins font-bold text-white transition-colors hover:bg-blue-strong focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus",
 };
 
 const navLinkClass = (className) => ({ isActive }) =>

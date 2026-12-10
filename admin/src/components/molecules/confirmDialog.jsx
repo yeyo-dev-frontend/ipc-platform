@@ -5,7 +5,7 @@ import { Paragraph } from "../atoms/paragraph";
 import { Title } from "../atoms/titles";
 
 const ICONS = {
-  danger: { Icon: FiAlertTriangle, tone: "bg-[#ef4444]/15 text-[#fca5a5]" },
+  danger: { Icon: FiAlertTriangle, tone: "bg-danger/15 text-danger-soft" },
   primary: { Icon: FiHelpCircle, tone: "bg-blue/15 text-blue-light" },
   info: { Icon: FiInfo, tone: "bg-blue/15 text-blue-light" },
 };

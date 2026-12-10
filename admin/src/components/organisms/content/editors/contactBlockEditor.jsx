@@ -1,8 +1,8 @@
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { SectionChanges } from "../sectionChanges";
+import { Field } from "../../../molecules/field";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function ContactBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const setField = (name) => (event) => {

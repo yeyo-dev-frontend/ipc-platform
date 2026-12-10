@@ -3,16 +3,16 @@ import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { EditableItemHeader } from "./editableItemHeader";
+import { Field } from "../../../molecules/field";
+import { EditableItemHeader } from "../../../molecules/content/editors/editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
 import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 const MAX_SLIDES = 6;
 

@@ -2,11 +2,11 @@ import { useRef, useState } from "react";
 import { useImagePreview } from "../../../hooks/useImagePreview";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
-import { Field } from "../field";
-import { LocalImageInput } from "../media/localImageInput";
+import { Field } from "../../molecules/field";
+import { LocalImageInput } from "../../molecules/media/localImageInput";
 import { MediaLibraryBrowser } from "../media/mediaLibraryBrowser";
-import { MediaSourceTabs } from "../media/mediaSourceTabs";
-import { ImageFramer } from "../media/imageFramer";
+import { MediaSourceTabs } from "../../molecules/media/mediaSourceTabs";
+import { ImageFramer } from "../../molecules/media/imageFramer";
 import { IMAGE_FRAMES } from "../../../helpers/imageFrames";
 
 export function EventImageField({ value, onChange, disabled, errorMessage }) {

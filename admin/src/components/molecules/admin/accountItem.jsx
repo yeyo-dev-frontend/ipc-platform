@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { accountStatus } from "../../../helpers/accountActions";
 import { Badge } from "../../atoms/badge";
@@ -84,7 +85,7 @@ export function AccountItem({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] sm:px-5">
+    <li className={surfaceClass({ padding: "none", className: "flex flex-col gap-3 p-4 sm:px-5" })}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 wrap-anywhere">
           <Paragraph
@@ -206,7 +207,7 @@ export function AccountItem({
       )}
 
       {recoveryToken && (
-        <div className="grid gap-3 rounded-lg border border-[#34d399]/30 bg-[#10b981]/10 p-3 sm:max-w-md">
+        <div className="grid gap-3 rounded-lg border border-success-light/30 bg-success/10 p-3 sm:max-w-md">
           <Paragraph
             size="small"
             variant="ink"

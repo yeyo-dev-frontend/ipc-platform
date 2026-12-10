@@ -1,3 +1,4 @@
+import { LoadingList } from "../loadingList";
 import { useState } from "react";
 import { FiChevronDown, FiChevronUp, FiRotateCcw } from "react-icons/fi";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
@@ -23,11 +24,7 @@ export function ContentRevisionHistory({
 
   if (!revisions) {
     return (
-      <Paragraph
-        role="status"
-        text="Cargando historial de revisiones…"
-        className="mt-4"
-      />
+      <LoadingList label="Cargando historial…" count={3} />
     );
   }
 
@@ -64,7 +61,7 @@ export function ContentRevisionHistory({
                       variant={
                         rev.isCurrentPublished ? "success" : "institutional"
                       }
-                      text={`Revisión #${rev.revisionNumber}`}
+                      text={`Versión ${rev.revisionNumber}`}
                     />
                     {rev.isCurrentPublished && (
                       <Badge variant="success" text="Vigente en la web" />
@@ -72,7 +69,7 @@ export function ContentRevisionHistory({
                     {rev.restoredFromRevision && (
                       <Badge
                         variant="warning"
-                        text={`Restaurado desde #${rev.restoredFromRevision}`}
+                        text={`Recupera la versión ${rev.restoredFromRevision}`}
                       />
                     )}
                   </div>
@@ -134,15 +131,15 @@ export function ContentRevisionHistory({
               {isOpen && (
                 <div className="mt-4 space-y-4 border-t border-line pt-4">
                   <div className="rounded-lg border border-line bg-surface/60 px-4 py-3 font-poppins text-sm">
-                    <p className="font-semibold text-ink">
+                    <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="font-semibold text-ink">
                       {previous
                         ? `Qué cambió respecto a la revisión #${previous.revisionNumber}`
                         : "Qué cambió en esta publicación"}
-                    </p>
+                    </Paragraph>
                     {!previous ? (
-                      <p className="mt-1 text-muted">
+                      <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="mt-1 text-muted">
                         No hay una revisión anterior en esta página para comparar.
-                      </p>
+                      </Paragraph>
                     ) : changes.length ? (
                       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink/85">
                         {changes.map((line) => (
@@ -150,9 +147,9 @@ export function ContentRevisionHistory({
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-muted">
+                      <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="mt-1 text-muted">
                         Mismo contenido que la revisión anterior.
-                      </p>
+                      </Paragraph>
                     )}
                   </div>
                   <ContentPreview blockKey={blockKey} data={rev.data} />

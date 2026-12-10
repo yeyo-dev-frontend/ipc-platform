@@ -20,7 +20,7 @@ export function InquiryQuickReplyButtons({ inquiry, compact = false }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Responder por WhatsApp a ${inquiry.name} (abre en una pestaña nueva)`}
-          className={`inline-flex items-center justify-center rounded-lg border border-[#34d399]/30 bg-[#10b981]/12 font-poppins font-semibold text-[#6ee7b7] transition-colors hover:border-[#34d399]/55 hover:bg-[#10b981]/22 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${sizing}`}
+          className={`inline-flex items-center justify-center rounded-lg border border-success-light/30 bg-success/12 font-poppins font-semibold text-success-soft transition-colors hover:border-success-light/55 hover:bg-success/22 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${sizing}`}
         >
           <FaWhatsapp aria-hidden="true" className="shrink-0 text-base" />
           <span>{compact ? "WhatsApp" : "Responder por WhatsApp"}</span>

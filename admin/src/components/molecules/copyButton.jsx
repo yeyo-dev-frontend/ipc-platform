@@ -33,8 +33,8 @@ export function CopyButton({ value, label, compact = false }) {
     >
       {copied ? (
         <>
-          <FiCheck aria-hidden="true" className="text-[#6ee7b7]" />
-          <span className="text-[#6ee7b7]">Copiado</span>
+          <FiCheck aria-hidden="true" className="text-success-soft" />
+          <span className="text-success-soft">Copiado</span>
         </>
       ) : (
         <>

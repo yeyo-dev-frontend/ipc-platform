@@ -1,6 +1,6 @@
 import { MEDIA_PRESETS } from "@ipc/media-presets";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
-import { Field } from "../../field";
+import { Field } from "../../../molecules/field";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
 
 // Foto de un bloque con imágenes: Biblioteca/equipo/enlace, o la foto base del

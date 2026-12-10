@@ -1,4 +1,5 @@
-import { EventImageField } from "../../molecules/events/eventImageField";
+import { surfaceClass } from "../../../helpers/surface";
+import { EventImageField } from "./eventImageField";
 import { uploadImage } from "../../../services/images";
 import { useEffect, useRef, useState } from "react";
 import { CheckboxField } from "../../molecules/checkboxField";
@@ -175,11 +176,12 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
         if (TRACKED_FIELDS.includes(event.target.name)) trackChanges();
       }}
       onSubmit={submit}
-      className="grid min-w-0 gap-4 rounded-xl border border-line bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:p-6"
+      className={surfaceClass({ className: "grid min-w-0 gap-4" })}
     >
       <div className="border-b border-line/60 pb-3">
         <Title
-          level="h4"
+          level="h3"
+          className="text-lg leading-snug"
           text={
             !event
               ? "Nuevo evento"

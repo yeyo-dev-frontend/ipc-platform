@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { FiEdit3 } from "react-icons/fi";
 import { contentStatusMeta } from "../../../helpers/contentMeta";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
@@ -11,7 +12,7 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
   const status = contentStatusMeta(block);
 
   return (
-    <li className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
+    <li className={surfaceClass({ padding: "md", interactive: true, className: "flex flex-col justify-between gap-4" })}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="institutional" text={block.sectionLabel} />
@@ -29,7 +30,7 @@ export function ContentBlockCard({ block, disabled, onOpen }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <div className="font-poppins text-xs text-muted">
           {block.hasDraftChanges && block.updatedAt ? (
-            <span className="text-[#fbbf24]">
+            <span className="text-warning-light">
               Borrador guardado: {formatLimaDateTime(block.updatedAt)}
               {block.updatedByName ? ` · ${block.updatedByName}` : ""}
             </span>

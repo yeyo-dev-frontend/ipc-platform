@@ -1,10 +1,9 @@
+import { ItemCardHeader } from "../itemCardHeader";
 import { fieldErrorFor } from "../../../helpers/contentMeta";
-import { Title } from "../../atoms/titles";
 import { Field } from "../field";
 import { TextareaField } from "../textareaField";
 import { useListReveal } from "../../../hooks/useListReveal";
 import { EditorSection } from "./editorSection";
-import { RemoveButton } from "../removeButton";
 import { itemKey } from "../../../helpers/itemKeys";
 import { Fragment } from "react";
 import { useListChanges } from "../../../hooks/useListChanges";
@@ -62,14 +61,13 @@ export function PairListSection({
             className="relative grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
           >
             <ItemChangeBadge changes={changes} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title level="h5" text={item.title || `Elemento ${index + 1}`} />
-              <RemoveButton
-                label={`Quitar elemento ${index + 1}`}
+            <ItemCardHeader
+                label="Elemento"
+                index={index}
+                name={item.title}
                 disabled={disabled || items.length <= minItems}
-                onClick={() => remove(index)}
+                onRemove={() => remove(index)}
               />
-            </div>
             <Field
               label="Título"
               value={item.title}

@@ -1,3 +1,4 @@
+import { Paragraph } from "../../atoms/paragraph";
 import { Image } from "@ipc/image";
 import { FiCheckCircle, FiMapPin } from "react-icons/fi";
 import { fromLimaInputValue } from "../../../helpers/eventDates";
@@ -39,7 +40,7 @@ export function EventPreview({ values, device = "desktop" }) {
           draggable={false}
         />
       ) : (
-        <span className="absolute inset-0 grid place-content-center bg-[#0b1f4d] px-4 text-center font-poppins text-xs text-white/70">
+        <span className="absolute inset-0 grid place-content-center bg-site-navy px-4 text-center font-poppins text-xs text-white/70">
           Sin foto: en la web se verá este recuadro de color.
         </span>
       )}
@@ -48,7 +49,7 @@ export function EventPreview({ values, device = "desktop" }) {
 
   return (
     <div
-      className={`mx-auto overflow-hidden rounded-xl bg-[#eef2fb] p-4 text-neutral-900 ${
+      className={`mx-auto overflow-hidden rounded-xl bg-site-paper p-4 text-neutral-900 ${
         desktop ? "w-full" : "w-full max-w-[22rem]"
       }`}
     >
@@ -59,28 +60,28 @@ export function EventPreview({ values, device = "desktop" }) {
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="grid size-7 place-content-center rounded-full bg-[#2563eb]/40 font-poppins text-sm font-extrabold text-white">
+            <span className="grid size-7 place-content-center rounded-full bg-blue/40 font-poppins text-sm font-extrabold text-white">
               01
             </span>
-            <span className="font-poppins text-sm font-extrabold text-[#2563eb]">
+            <span className="font-poppins text-sm font-extrabold text-blue">
               {formatDate(values.startsAt)}
             </span>
             {values.featured && (
-              <span className="rounded-full bg-[#0b1f4d] px-2 py-0.5 font-poppins text-[10px] font-semibold text-white">
+              <span className="rounded-full bg-site-navy px-2 py-0.5 font-poppins text-[10px] font-semibold text-white">
                 Destacado
               </span>
             )}
           </div>
-          <p className="mt-1.5 font-poppins text-lg leading-tight font-bold break-words">
+          <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="mt-1.5 font-poppins text-lg leading-tight font-bold break-words">
             {values.title || "Título del evento"}
-          </p>
-          <p className="mt-2 line-clamp-4 font-poppins text-xs leading-relaxed whitespace-pre-line text-neutral-600">
+          </Paragraph>
+          <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="mt-2 line-clamp-4 font-poppins text-xs leading-relaxed whitespace-pre-line text-neutral-600">
             {values.description || "Aquí aparecerá la descripción del evento."}
-          </p>
-          <p className="mt-3 flex items-center gap-1.5 font-poppins text-xs text-neutral-700">
-            <FiMapPin aria-hidden="true" className="shrink-0 text-[#f97316]" />
+          </Paragraph>
+          <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="mt-3 flex items-center gap-1.5 font-poppins text-xs text-neutral-700">
+            <FiMapPin aria-hidden="true" className="shrink-0 text-site-orange" />
             {values.location || "Lugar"}
-          </p>
+          </Paragraph>
           {values.highlights.length > 0 && (
             <ul className={`mt-3 grid gap-1.5 ${desktop ? "grid-cols-2" : ""}`}>
               {values.highlights.map((item, index) => (
@@ -90,7 +91,7 @@ export function EventPreview({ values, device = "desktop" }) {
                 >
                   <FiCheckCircle
                     aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-[#0b1f4d]"
+                    className="mt-0.5 shrink-0 text-site-navy"
                   />
                   <span className="min-w-0 break-words">{item}</span>
                 </li>

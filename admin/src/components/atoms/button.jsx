@@ -13,15 +13,15 @@ const sizes = {
 const variants = {
   default: "",
   primary:
-    "border border-blue-light/25 bg-blue text-white hover:bg-[#1d4ed8]",
+    "border border-blue-light/25 bg-blue text-white hover:bg-blue-strong",
   secondary:
-    "border border-line bg-soft text-ink hover:border-blue-light/40 hover:bg-[#1f2b42]",
+    "border border-line bg-soft text-ink hover:border-blue-light/40 hover:bg-soft-hover",
   outline:
     "border border-line bg-card text-ink hover:border-blue-light/40 hover:bg-soft",
   light:
     "border border-white/15 bg-white/10 text-ink hover:bg-white/18",
   danger:
-    "border border-[#f87171]/30 bg-[#991b1b] text-white hover:bg-[#7f1d1d]",
+    "border border-danger-light/30 bg-danger-strong text-white hover:bg-danger-deep",
   link: "min-h-10 bg-transparent px-1 py-1.5 text-sm font-semibold text-blue-light hover:text-white hover:underline active:translate-y-0",
 };
 

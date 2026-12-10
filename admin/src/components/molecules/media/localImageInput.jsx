@@ -122,7 +122,7 @@ export function LocalImageInput({
           htmlFor={id}
           variant="light"
           text={file || saved ? "Cambiar archivo" : "Seleccionar imagen"}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-blue-light/25 bg-blue px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-blue-light/25 bg-blue px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-strong peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-60"
         />
       </div>
       {(file || saved) && (

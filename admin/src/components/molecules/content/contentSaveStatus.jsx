@@ -3,9 +3,9 @@ import { twMerge } from "tailwind-merge";
 import { formatLimaDateTime } from "../../../helpers/eventDates";
 
 const tones = {
-  pending: "border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#fcd34d]",
+  pending: "border-warning/30 bg-warning/10 text-warning-soft",
   draft: "border-blue-light/30 bg-blue/12 text-blue-light",
-  live: "border-[#34d399]/25 bg-[#10b981]/10 text-[#a7f3d0]",
+  live: "border-success-light/25 bg-success/10 text-success-pale",
   base: "border-line bg-soft text-muted",
 };
 
@@ -28,22 +28,22 @@ function describe(block, dirty) {
       Icon: FiFileText,
       title: `Borrador guardado${savedAt}${author}`,
       text: block.isPublished
-        ? `La web pública sigue mostrando la versión publicada v${block.publishedVersion} hasta que pulses «Publicar en la web».`
-        : "La web pública sigue mostrando el contenido base hasta que pulses «Publicar en la web».",
+        ? "La web sigue mostrando la versión publicada hasta que pulses «Publicar en la web»."
+        : "La web sigue mostrando el texto original del sitio hasta que pulses «Publicar en la web».",
     };
   }
   if (block.isPublished) {
     return {
       tone: "live",
       Icon: FiGlobe,
-      title: `Al día con la web (v${block.publishedVersion})`,
-      text: "Lo que ves aquí es exactamente lo que muestra la web pública.",
+      title: "Al día con la web",
+      text: "Lo que ves aquí es lo que muestra la web.",
     };
   }
   return {
     tone: "base",
     Icon: FiCheckCircle,
-    title: "Usando el contenido base",
+    title: "Texto original del sitio",
     text: "La web muestra los textos originales del sitio. Edita y guarda para crear un borrador.",
   };
 }

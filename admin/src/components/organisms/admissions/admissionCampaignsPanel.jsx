@@ -1,10 +1,12 @@
+import { LoadingList } from "../../molecules/loadingList";
+import { surfaceClass } from "../../../helpers/surface";
 import { FiArchive, FiImage, FiPlus } from "react-icons/fi";
 import { useAdmissionCampaigns } from "../../../hooks/useAdmissionCampaigns";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
 import { CampaignHistoryCard } from "../../molecules/admissions/campaignHistoryCard";
-import { CurrentCampaignCard } from "../../molecules/admissions/currentCampaignCard";
+import { CurrentCampaignCard } from "./currentCampaignCard";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { TabsBar } from "../../molecules/tabsBar";
@@ -45,7 +47,7 @@ export function AdmissionCampaignsPanel() {
         <Title level="h3" text="Convocatoria única de admisión" />
         <Paragraph
           size="sm"
-          text="Solo puede haber una convocatoria vigente a la vez. Cuando termine el examen (o al finalizarla manualmente), pasa al Historial y queda libre el espacio para la siguiente."
+          text="Hay una convocatoria vigente a la vez. Al terminar el examen pasa al Historial."
           className="mt-0.5 max-w-3xl"
         />
       </div>
@@ -95,21 +97,17 @@ export function AdmissionCampaignsPanel() {
       {tab === "current" && (
         <>
           {!currentLoaded && !error && (
-            <Paragraph
-              role="status"
-              text="Cargando convocatoria vigente…"
-              className="mt-4"
-            />
+            <LoadingList label="Cargando convocatoria vigente…" count={1} />
           )}
 
           {currentLoaded && !campaign && !creating && (
-            <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center">
+            <div className={surfaceClass({ className: "mt-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center" })}>
               <div className="space-y-1">
                 <Title level="h4" text="Sin convocatoria activa en este momento" />
                 <Paragraph
                   size="sm"
                   className="max-w-xl"
-                  text="Mientras no publiques una convocatoria, la página /admissions muestra el aviso institucional «Próxima convocatoria por confirmar»."
+                  text="Mientras no publiques una convocatoria, la página de Admisión muestra el aviso institucional «Próxima convocatoria por confirmar»."
                 />
                 {Boolean(historyCount) && (
                   <Paragraph
@@ -174,15 +172,11 @@ export function AdmissionCampaignsPanel() {
       {tab === "history" && (
         <>
           {!historyData && !error && (
-            <Paragraph
-              role="status"
-              text="Cargando historial de convocatorias…"
-              className="mt-4"
-            />
+            <LoadingList label="Cargando convocatorias anteriores…" count={2} />
           )}
 
           {historyData && !historyData.campaigns.length && (
-            <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+            <div className={surfaceClass({ className: "mt-4" })}>
               <Paragraph text="Todavía no hay convocatorias finalizadas en el historial." />
             </div>
           )}

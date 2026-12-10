@@ -166,7 +166,7 @@ export function useAdmissionCampaigns() {
     try {
       await publishCampaign(campaign);
       setNotice(
-        "Convocatoria publicada. Ya es visible para los postulantes en /admissions.",
+        "Convocatoria publicada. Ya es visible para los postulantes en la página de Admisión.",
       );
       refresh();
     } catch (failure) {
@@ -230,7 +230,7 @@ export function useAdmissionCampaigns() {
       );
       setNotice(
         publishing
-          ? "Cambios publicados en /admissions."
+          ? "Cambios publicados en la página de Admisión."
           : "Cambios descartados. La convocatoria queda como está publicada.",
       );
       refresh();

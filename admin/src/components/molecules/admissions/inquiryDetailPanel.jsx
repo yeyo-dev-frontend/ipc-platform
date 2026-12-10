@@ -73,7 +73,7 @@ export function InquiryDetailPanel({
           {archiveInfo && inquiry.resolvedAt && (
             <Paragraph
               size="sm"
-              className="text-xs text-[#a7f3d0] tabular-nums"
+              className="text-xs text-success-pale tabular-nums"
               text={`Resuelta el ${formatLimaDateTime(inquiry.resolvedAt)} · ${archiveInfo.archiveLabel}`}
             />
           )}

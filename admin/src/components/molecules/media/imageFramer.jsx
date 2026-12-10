@@ -61,7 +61,7 @@ export function ImageFramer({
         <div
           className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 font-poppins text-xs ${
             low
-              ? "border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#fbbf24]"
+              ? "border-warning/40 bg-warning/10 text-warning-light"
               : "border-line bg-surface/70 text-muted"
           }`}
         >

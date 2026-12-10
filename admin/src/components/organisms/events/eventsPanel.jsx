@@ -1,10 +1,12 @@
+import { LoadingList } from "../../molecules/loadingList";
+import { surfaceClass } from "../../../helpers/surface";
 import { FiPlus } from "react-icons/fi";
 import { useEventsManager } from "../../../hooks/useEventsManager";
 import { useSubRoute } from "../../../hooks/useSubRoute";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { EventCard } from "../../molecules/events/eventCard";
+import { EventCard } from "./eventCard";
 import { Pagination } from "../../molecules/pagination";
 import { StatusBanner } from "../../molecules/statusBanner";
 import { TabsBar } from "../../molecules/tabsBar";
@@ -122,10 +124,10 @@ export function EventsPanel() {
         </div>
       )}
       {!list && !error && (
-        <Paragraph role="status" text="Cargando eventos…" className="mt-5" />
+        <LoadingList label="Cargando eventos…" className="mt-5" />
       )}
       {list && !list.events.length && (
-        <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className={surfaceClass({ className: "mt-5" })}>
           <Paragraph text={EMPTY_MESSAGES[scope] ?? EMPTY_MESSAGES.all} />
         </div>
       )}

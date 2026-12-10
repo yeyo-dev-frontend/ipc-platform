@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { useCallback, useEffect, useState } from "react";
 import { FiCheck, FiRefreshCw } from "react-icons/fi";
 import { Image } from "@ipc/image";
@@ -8,8 +9,8 @@ import { listImages } from "../../../services/images";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
-import { Pagination } from "../pagination";
-import { StatusBanner } from "../statusBanner";
+import { Pagination } from "../../molecules/pagination";
+import { StatusBanner } from "../../molecules/statusBanner";
 
 function LibraryThumb({ item, selected, disabled, onSelect }) {
   const preview = useImagePreview({ file: null, url: mediaPreviewUrl(item) });
@@ -145,11 +146,7 @@ export function MediaLibraryBrowser({ selectedUrl, disabled, onSelect }) {
       {error && <StatusBanner role="alert" variant="danger" text={error} />}
 
       {loading && !data && (
-        <Paragraph
-          role="status"
-          size="small"
-          text="Cargando biblioteca de imágenes…"
-        />
+        <LoadingList label="Cargando imágenes…" layout="tiles" count={6} />
       )}
 
       {data && !data.items.length && (

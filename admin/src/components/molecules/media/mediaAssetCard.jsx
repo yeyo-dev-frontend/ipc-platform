@@ -89,7 +89,7 @@ export function MediaAssetCard({ item, busy, disabled, onReplace, onRemove, onEr
         {countdown && (
           <Paragraph
             size="small"
-            className={countdown.soon ? "font-semibold text-[#fbbf24]" : "text-muted"}
+            className={countdown.soon ? "font-semibold text-warning-light" : "text-muted"}
             text={`${countdown.label} si nadie la usa.`}
           />
         )}

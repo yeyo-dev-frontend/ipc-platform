@@ -48,8 +48,8 @@ export function InquiryCard({
 
   return (
     <li
-      className={`overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] ${
-        elapsed.isOverdue ? "border-l-[#f87171]" : statusMeta.accent
+      className={`overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-card ${
+        elapsed.isOverdue ? "border-l-danger-light" : statusMeta.accent
       }`}
     >
       <div className="space-y-2.5 px-4 py-3.5 sm:px-5">
@@ -106,9 +106,9 @@ export function InquiryCard({
               title={`Recibida el ${exactTimestamp}`}
               className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold ${
                 elapsed.isOverdue
-                  ? "bg-[#ef4444]/15 text-[#fca5a5]"
+                  ? "bg-danger/15 text-danger-soft"
                   : elapsed.isWarning
-                    ? "bg-[#f59e0b]/12 text-[#fbbf24]"
+                    ? "bg-warning/12 text-warning-light"
                     : "text-muted"
               }`}
             >
@@ -116,14 +116,14 @@ export function InquiryCard({
               {archiveInfo ? archiveInfo.resolvedLabel : elapsed.label}
             </span>
             {elapsed.isOverdue && (
-              <span className="text-xs font-semibold text-[#fca5a5]">
+              <span className="text-xs font-semibold text-danger-soft">
                 Más de 24 h sin atender
               </span>
             )}
             {archiveInfo && (
               <span
                 title={`Resuelta el ${formatLimaDateTime(inquiry.resolvedAt)}`}
-                className="inline-flex items-center gap-1 text-xs text-[#a7f3d0]"
+                className="inline-flex items-center gap-1 text-xs text-success-pale"
               >
                 <FiArchive aria-hidden="true" />
                 {archiveInfo.archiveLabel}

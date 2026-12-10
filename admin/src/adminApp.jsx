@@ -110,7 +110,11 @@ function WorkspaceRoutes({ session, confirmExit }) {
             key={area.slug}
             path={area.path + "/*"}
             element={
-              <RoleRoute role={session.admin.role} allowed={area.roles}>
+              <RoleRoute
+                role={session.admin.role}
+                allowed={area.roles}
+                title={area.title}
+              >
                 <AreaPage area={area} admin={session.admin} />
               </RoleRoute>
             }

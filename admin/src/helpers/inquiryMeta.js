@@ -10,8 +10,8 @@ export const INQUIRY_STATUS_META = {
   new: {
     label: "Nueva",
     variant: "warning",
-    accent: "border-l-[#f59e0b]",
-    dot: "bg-[#f59e0b]",
+    accent: "border-l-warning",
+    dot: "bg-warning",
   },
   in_progress: {
     label: "En seguimiento",
@@ -22,8 +22,8 @@ export const INQUIRY_STATUS_META = {
   resolved: {
     label: "Resuelta",
     variant: "success",
-    accent: "border-l-[#34d399]",
-    dot: "bg-[#34d399]",
+    accent: "border-l-success-light",
+    dot: "bg-success-light",
   },
   archived: {
     label: "Archivada",

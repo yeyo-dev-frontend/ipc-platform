@@ -2,14 +2,14 @@ import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
+import { Field } from "../../../molecules/field";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { RemoveButton } from "../../../molecules/removeButton";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function FeesBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const itemsChanges = useListChanges("items", data.items, onChange);

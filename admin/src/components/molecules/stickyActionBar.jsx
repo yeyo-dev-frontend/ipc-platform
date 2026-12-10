@@ -19,12 +19,12 @@ export function StickyActionBar({
         <p
           aria-live="polite"
           className={`flex min-w-0 items-center gap-2 font-poppins text-sm ${
-            dirty ? "font-semibold text-[#fbbf24]" : "text-muted"
+            dirty ? "font-semibold text-warning-light" : "text-muted"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`h-2 w-2 shrink-0 rounded-full ${dirty ? "bg-[#f59e0b]" : "bg-muted/60"}`}
+            className={`h-2 w-2 shrink-0 rounded-full ${dirty ? "bg-warning" : "bg-muted/60"}`}
           />
           <span className="truncate">{busy ? busyLabel : statusText}</span>
         </p>

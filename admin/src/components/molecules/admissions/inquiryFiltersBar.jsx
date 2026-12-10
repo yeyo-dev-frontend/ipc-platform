@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { FiSearch, FiX } from "react-icons/fi";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import {
@@ -32,7 +33,7 @@ export function InquiryFiltersBar({
   ];
 
   return (
-    <div className="mt-3.5 rounded-xl border border-line bg-card p-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <div className={surfaceClass({ padding: "sm", className: "mt-3.5" })}>
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <form
           onSubmit={onSubmitSearch}

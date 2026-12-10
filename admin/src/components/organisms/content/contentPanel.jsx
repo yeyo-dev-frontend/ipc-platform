@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAreaCrumb } from "../../../context/areaCrumbContext";
@@ -74,7 +75,7 @@ export function ContentPanel() {
           <Paragraph
             size="sm"
             className="mt-0.5 max-w-3xl"
-            text="Edita la información oficial del sitio con campos controlados, borrador separado, vista previa e historial restaurable. Los cambios solo aparecen en la web pública al pulsar «Publicar en la web»."
+            text="Edita los textos e imágenes del sitio. Nada cambia en la web hasta que pulses «Publicar en la web»."
           />
         </div>
 
@@ -126,11 +127,7 @@ export function ContentPanel() {
       )}
 
       {manager.loading && !manager.catalog && (
-        <Paragraph
-          role="status"
-          text="Cargando catálogo de contenido institucional…"
-          className="mt-4"
-        />
+        <LoadingList label="Cargando bloques de contenido…" layout="grid" count={6} />
       )}
 
       {manager.catalog && (

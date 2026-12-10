@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../helpers/surface";
 import { FiArrowUpRight } from "react-icons/fi";
 import { Badge } from "../atoms/badge";
 import { Link } from "../atoms/links";
@@ -14,7 +15,7 @@ export function AreaCard({
   scopeVariant = "neutral",
 }) {
   return (
-    <article className="group rounded-xl border border-line bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-blue-light/45 hover:bg-soft/60">
+    <article className={surfaceClass({ padding: "none", className: "group transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-blue-light/45 hover:bg-soft/60" })}>
       <Link
         to={path}
         variant="card"

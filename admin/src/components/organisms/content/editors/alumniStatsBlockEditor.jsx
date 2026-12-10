@@ -1,18 +1,18 @@
-import { SectionChanges } from "../sectionChanges";
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 import { Fragment } from "react";
 import {
   ALUMNI_STAT_ICON_OPTIONS,
   fieldErrorFor,
 } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { SelectField } from "../../selectField";
+import { Field } from "../../../molecules/field";
+import { SelectField } from "../../../molecules/selectField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
 
 export function AlumniStatsBlockEditor({
   data,
@@ -73,14 +73,13 @@ export function AlumniStatsBlockEditor({
             className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title level="h5" text={`Indicador ${index + 1}`} />
-              <RemoveButton
-                  label={`Quitar indicador ${index + 1}`}
-                  disabled={disabled || data.items.length <= 1}
-                  onClick={() => removeItem(index)}
-                />
-            </div>
+            <ItemCardHeader
+                label="Indicador"
+                index={index}
+                name={item.label}
+                disabled={disabled || data.items.length <= 1}
+                onRemove={() => removeItem(index)}
+              />
             <Field
               label="Cifra destacada (ej. 96% o 150+)"
               value={item.number}

@@ -16,7 +16,7 @@ export function AccountInvitations() {
         <Paragraph
           size="sm"
           className="max-w-2xl"
-          text="Invita al personal de Admisión o Eventos. Para reenviar una activación, ayudar a recuperar el acceso, cambiar el rol o dar de baja, usa «Acciones» en cada persona."
+          text="Invita al personal de Admisión o Eventos. Lo demás está en «Acciones» de cada persona."
         />
         <Button
           variant={inviting ? "secondary" : "primary"}

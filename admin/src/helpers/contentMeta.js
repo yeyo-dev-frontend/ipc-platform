@@ -52,30 +52,22 @@ export const WELLBEING_ICON_OPTIONS = [
   { value: "smile", text: "Convivencia (bienestar)" },
 ];
 
+// Misma etiqueta de estado para bloques de contenido y carreras.
+export function publicationStatus({ published, hasDraftChanges }) {
+  if (published && hasDraftChanges) {
+    return { label: "En la web · con cambios pendientes", variant: "warning" };
+  }
+  if (published) return { label: "En la web", variant: "success" };
+  if (hasDraftChanges) return { label: "Borrador sin publicar", variant: "institutional" };
+  return { label: "Texto original del sitio", variant: "neutral" };
+}
+
 export function contentStatusMeta(block) {
   if (!block) return { label: "Sin datos", variant: "neutral" };
-  if (block.isPublished && block.hasDraftChanges) {
-    return {
-      label: `Publicado v${block.publishedVersion} · Borrador pendiente`,
-      variant: "warning",
-    };
-  }
-  if (block.isPublished) {
-    return {
-      label: `Publicado v${block.publishedVersion}`,
-      variant: "success",
-    };
-  }
-  if (block.hasDraftChanges) {
-    return {
-      label: "Borrador sin publicar",
-      variant: "institutional",
-    };
-  }
-  return {
-    label: "Usa contenido base",
-    variant: "neutral",
-  };
+  return publicationStatus({
+    published: block.isPublished,
+    hasDraftChanges: block.hasDraftChanges,
+  });
 }
 
 // Copia editable de un bloque, con id estable en cada elemento de sus listas.

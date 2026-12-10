@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { useState } from "react";
 import { FiCheck, FiCopy, FiEye, FiEyeOff } from "react-icons/fi";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
@@ -24,7 +25,7 @@ export function InvitationResult({ invitation }) {
 
   return (
     <article
-      className="mb-5 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+      className={surfaceClass({ className: "mb-5" })}
       role="status"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

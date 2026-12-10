@@ -83,7 +83,7 @@ export function ActionMenu({
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className="absolute top-full left-0 z-30 mt-2 min-w-56 overflow-hidden rounded-lg border border-line bg-[#141d2e] py-1.5 shadow-2xl sm:right-0 sm:left-auto"
+          className="absolute top-full left-0 z-30 mt-2 min-w-56 overflow-hidden rounded-lg border border-line bg-raised py-1.5 shadow-2xl sm:right-0 sm:left-auto"
         >
           {items.map(({ id, label: itemLabel, onSelect, tone, Icon }) => (
             <li key={id} role="none">
@@ -96,7 +96,7 @@ export function ActionMenu({
                   onSelect();
                 }}
                 className={`flex min-h-11 w-full items-center gap-2.5 px-3.5 text-left font-poppins text-sm font-semibold transition-colors outline-none hover:bg-white/8 focus-visible:bg-white/10 ${
-                  tone === "danger" ? "text-[#fca5a5]" : "text-ink"
+                  tone === "danger" ? "text-danger-soft" : "text-ink"
                 }`}
               >
                 {Icon && <Icon aria-hidden="true" className="shrink-0 text-base" />}

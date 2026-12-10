@@ -1,3 +1,4 @@
+import { Paragraph } from "../../atoms/paragraph";
 import { FiCornerUpLeft, FiRotateCcw } from "react-icons/fi";
 import { twMerge } from "tailwind-merge";
 import { describeItem } from "../../../helpers/contentChanges";
@@ -6,12 +7,12 @@ const BADGES = {
   new: {
     text: "Nuevo",
     hint: "Todavía no está en la web: aparecerá al publicar.",
-    tone: "border-blue-light/45 bg-[#10223f] text-blue-light",
+    tone: "border-blue-light/45 bg-info-soft text-blue-light",
   },
   modified: {
     text: "Modificado",
     hint: "La web muestra otra versión de este elemento hasta que publiques.",
-    tone: "border-[#f59e0b]/45 bg-[#2a2110] text-[#fbbf24]",
+    tone: "border-warning/45 bg-warning-tint text-warning-light",
   },
   moved: {
     text: "Cambió de posición",
@@ -71,17 +72,17 @@ export function RemovedItems({
     <div
       key={`removed-${entry.baseIndex}`}
       className={twMerge(
-        "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#f87171]/50 bg-[#ef4444]/6 font-poppins text-sm",
+        "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-danger-light/50 bg-danger/6 font-poppins text-sm",
         compact ? "px-3 py-2" : "min-h-24 p-3.5",
       )}
     >
       <div className="min-w-0 space-y-1">
-        <span className="inline-flex w-fit items-center rounded-md border border-[#f87171]/40 bg-[#ef4444]/12 px-2 py-0.5 text-xs font-semibold text-[#fca5a5]">
+        <span className="inline-flex w-fit items-center rounded-md border border-danger-light/40 bg-danger/12 px-2 py-0.5 text-xs font-semibold text-danger-soft">
           Se eliminará al publicar
         </span>
-        <p className="truncate text-muted line-through decoration-[#f87171]/60">
+        <Paragraph variant="inherit" size="inherit" align="inherit" weight="inherit" className="truncate text-muted line-through decoration-danger-light/60">
           {itemLabel}: {describeItem(entry.item)}
-        </p>
+        </Paragraph>
       </div>
       <button
         type="button"

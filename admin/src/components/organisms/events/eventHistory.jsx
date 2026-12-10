@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { useEffect, useRef, useState } from "react";
 import {
   formatLimaDateTime,
@@ -53,7 +54,7 @@ export function EventHistory({ event, inline = false, onClose }) {
       className={
         inline
           ? "grid gap-4"
-          : "mt-5 grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "mt-5 grid gap-4 rounded-xl border border-line bg-card p-4 sm:p-6 shadow-card"
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
@@ -74,7 +75,7 @@ export function EventHistory({ event, inline = false, onClose }) {
       </div>
       {error && <StatusBanner role="alert" variant="danger" text={error} />}
       {!data && !error && (
-        <Paragraph role="status" text="Cargando historial…" />
+        <LoadingList label="Cargando historial…" count={2} className="mt-0" />
       )}
       {data && !data.changes.length && (
         <Paragraph text="Todavía no se han registrado cambios de horario o situación." />

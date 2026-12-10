@@ -1,17 +1,17 @@
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
+import { Field } from "../../../molecules/field";
 import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
-import { TextareaField } from "../../textareaField";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function GraduatesBlockEditor({
   data,
@@ -87,14 +87,13 @@ export function GraduatesBlockEditor({
             className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title level="h5" text={item.name || `Egresado ${index + 1}`} />
-              <RemoveButton
-                  label={`Quitar egresado ${index + 1}`}
-                  disabled={disabled || data.items.length <= 1}
-                  onClick={() => removeItem(index)}
-                />
-            </div>
+            <ItemCardHeader
+                label="Egresado"
+                index={index}
+                name={item.name}
+                disabled={disabled || data.items.length <= 1}
+                onRemove={() => removeItem(index)}
+              />
 
             <InlineImagePicker
               label="Foto del egresado"

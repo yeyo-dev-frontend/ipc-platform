@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { useState } from "react";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
@@ -32,7 +33,7 @@ export function ReauthenticationForm({
     }
   }
   return (
-    <details className="rounded-xl border border-line bg-card p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] transition-colors hover:border-blue-light/40">
+    <details className={surfaceClass({ padding: "md", interactive: true })}>
       <summary className="cursor-pointer py-0.5">
         <Paragraph
           as="span"

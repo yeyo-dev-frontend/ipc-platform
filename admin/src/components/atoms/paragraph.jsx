@@ -6,7 +6,7 @@ const variants = {
   ink: "text-ink",
   primary: "text-white",
   institutional: "text-blue-light",
-  danger: "text-[#fca5a5]",
+  danger: "text-danger-soft",
 };
 
 const alignments = {

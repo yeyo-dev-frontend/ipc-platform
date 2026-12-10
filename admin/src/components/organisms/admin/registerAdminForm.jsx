@@ -42,7 +42,7 @@ export function RegisterAdminForm({ onIssued, onCancel }) {
   }
 
   return (
-    <article className="max-w-2xl rounded-xl border border-blue-light/30 bg-card p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] sm:p-6">
+    <article className="max-w-2xl rounded-xl border border-blue-light/30 bg-card p-4 shadow-card sm:p-6">
       <div>
         <Title
           level="h3"
@@ -51,7 +51,7 @@ export function RegisterAdminForm({ onIssued, onCancel }) {
         />
         <Paragraph
           size="sm"
-          text="Se crea la cuenta pendiente y un código de activación de un solo uso (24 horas) que le entregarás. Confirma con tu contraseña y un código nuevo del autenticador."
+          text="Recibirás un código de activación (válido 24 horas) para entregárselo a la persona."
         />
       </div>
       <form onSubmit={submit} aria-busy={busy} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

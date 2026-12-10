@@ -5,10 +5,10 @@ import { useImagePreview } from "../../../hooks/useImagePreview";
 import { Button } from "../../atoms/button";
 import { Label } from "../../atoms/label";
 import { Paragraph } from "../../atoms/paragraph";
-import { Field } from "../field";
-import { LocalImageInput } from "../media/localImageInput";
+import { Field } from "../../molecules/field";
+import { LocalImageInput } from "../../molecules/media/localImageInput";
 import { MediaLibraryBrowser } from "../media/mediaLibraryBrowser";
-import { MediaSourceTabs } from "../media/mediaSourceTabs";
+import { MediaSourceTabs } from "../../molecules/media/mediaSourceTabs";
 
 const TAB_TO_MODE = { file: "upload", library: "library", link: "url" };
 const MODE_TO_TAB = { upload: "file", library: "library", url: "link" };
@@ -135,7 +135,7 @@ export function CampaignBannerField({
               <div
                 className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 font-poppins text-xs ${
                   lowResolution
-                    ? "border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#fbbf24]"
+                    ? "border-warning/40 bg-warning/10 text-warning-light"
                     : "border-line bg-surface/70 text-muted"
                 }`}
               >
@@ -156,7 +156,7 @@ export function CampaignBannerField({
                     : "Cualquier otra forma también sirve: el marco se ajusta al afiche y nunca lo recorta."}
                 </span>
               </div>
-              <div className="flex flex-wrap items-end justify-center gap-5 rounded-lg bg-[#1e3a8a]/40 p-4">
+              <div className="flex flex-wrap items-end justify-center gap-5 rounded-lg bg-blue-dark/40 p-4">
                 {POSTER_VIEWS.map((view) => (
                   <figure key={view.id} className="grid justify-items-center gap-1.5">
                     <div className="w-fit max-w-full overflow-hidden rounded-xl border border-white/15 bg-blue-deep p-1.5 shadow-xl">

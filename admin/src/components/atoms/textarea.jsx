@@ -32,7 +32,7 @@ export function Textarea({
       className={twMerge(
         base,
         error
-          ? "border-[#f87171] bg-[#ef4444]/10"
+          ? "border-danger-light bg-danger/10"
           : "border-line hover:border-blue-light/50",
         className,
       )}

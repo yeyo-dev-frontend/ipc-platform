@@ -1,18 +1,18 @@
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
+import { Field } from "../../../molecules/field";
 import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { InlineImagePicker } from "../../media/inlineImagePicker";
-import { TextareaField } from "../../textareaField";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const membersChanges = useListChanges("members", data.members, onChange);
@@ -104,17 +104,13 @@ export function TeamBlockEditor({ data, onChange, fieldErrors, disabled }) {
             className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <ItemChangeBadge changes={membersChanges} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title
-                level="h5"
-                text={member.name || `Integrante ${index + 1}`}
+            <ItemCardHeader
+                label="Integrante"
+                index={index}
+                name={member.name}
+                disabled={disabled || data.members.length <= 1}
+                onRemove={() => removeMember(index)}
               />
-              <RemoveButton
-                  label={`Quitar integrante ${index + 1}`}
-                  disabled={disabled || data.members.length <= 1}
-                  onClick={() => removeMember(index)}
-                />
-            </div>
 
             <InlineImagePicker
               label="Foto del integrante"

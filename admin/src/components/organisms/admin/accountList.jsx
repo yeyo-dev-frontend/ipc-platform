@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { useEffect, useState } from "react";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import {
@@ -173,7 +174,7 @@ export function AccountList({ revision, onIssued }) {
       )}
 
       {!accounts && !error ? (
-        <Paragraph role="status" className="mt-3" text="Cargando cuentas…" />
+        <LoadingList label="Cargando cuentas…" className="mt-3" />
       ) : accounts && !accounts.length ? (
         <Paragraph
           className="mt-3"

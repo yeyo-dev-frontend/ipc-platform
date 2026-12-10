@@ -1,19 +1,19 @@
-import { SectionChanges } from "../sectionChanges";
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 import { Fragment } from "react";
 import {
   AGREEMENT_ICON_OPTIONS,
   fieldErrorFor,
 } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { SelectField } from "../../selectField";
-import { TextareaField } from "../../textareaField";
+import { Field } from "../../../molecules/field";
+import { SelectField } from "../../../molecules/selectField";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
 
 export function AgreementsBlockEditor({
   data,
@@ -77,14 +77,13 @@ export function AgreementsBlockEditor({
             className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-soft/40 p-3.5 sm:p-4"
           >
             <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title level="h5" text={`Convenio ${index + 1}`} />
-              <RemoveButton
-                  label={`Quitar convenio ${index + 1}`}
-                  disabled={disabled || data.items.length <= 1}
-                  onClick={() => removeItem(index)}
-                />
-            </div>
+            <ItemCardHeader
+                label="Convenio"
+                index={index}
+                name={item.title}
+                disabled={disabled || data.items.length <= 1}
+                onRemove={() => removeItem(index)}
+              />
             <Field
               label="Institución aliada"
               value={item.title}

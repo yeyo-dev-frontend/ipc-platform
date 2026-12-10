@@ -72,7 +72,7 @@ export function EventEditor({ eventId, onSaved, onCancel }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <Title level="h4" id="event-preview-heading" text="Así se verá en la web" />
+            <Title level="h3" className="text-lg leading-snug" id="event-preview-heading" text="Así se verá en la web" />
             <Paragraph size="sm" text="Se actualiza mientras escribes." />
           </div>
           <div className="flex gap-1.5" role="group" aria-label="Tamaño de pantalla">

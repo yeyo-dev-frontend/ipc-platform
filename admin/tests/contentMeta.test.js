@@ -19,7 +19,7 @@ test("contentStatusMeta distingue estado base, borrador, publicado y borrador pe
       hasDraftChanges: false,
       publishedVersion: 0,
     }),
-    { label: "Usa contenido base", variant: "neutral" },
+    { label: "Texto original del sitio", variant: "neutral" },
   );
 
   assert.deepEqual(
@@ -37,7 +37,7 @@ test("contentStatusMeta distingue estado base, borrador, publicado y borrador pe
       hasDraftChanges: false,
       publishedVersion: 2,
     }),
-    { label: "Publicado v2", variant: "success" },
+    { label: "En la web", variant: "success" },
   );
 
   assert.deepEqual(
@@ -46,7 +46,7 @@ test("contentStatusMeta distingue estado base, borrador, publicado y borrador pe
       hasDraftChanges: true,
       publishedVersion: 2,
     }),
-    { label: "Publicado v2 · Borrador pendiente", variant: "warning" },
+    { label: "En la web · con cambios pendientes", variant: "warning" },
   );
 });
 

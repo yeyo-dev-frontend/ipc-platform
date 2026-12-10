@@ -9,12 +9,12 @@ const styles = {
     variant: "institutional",
   },
   success: {
-    box: "border-[#34d399]/30 bg-[#10b981]/12 text-[#a7f3d0]",
+    box: "border-success-light/30 bg-success/12 text-success-pale",
     Icon: FiCheckCircle,
     variant: "ink",
   },
   danger: {
-    box: "border-[#f87171]/30 bg-[#ef4444]/12 text-[#fca5a5]",
+    box: "border-danger-light/30 bg-danger/12 text-danger-soft",
     Icon: FiAlertCircle,
     variant: "danger",
   },

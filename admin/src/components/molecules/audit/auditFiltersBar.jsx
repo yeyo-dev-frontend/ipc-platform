@@ -1,3 +1,4 @@
+import { surfaceClass } from "../../../helpers/surface";
 import { FiSearch, FiX } from "react-icons/fi";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { Button } from "../../atoms/button";
@@ -30,7 +31,7 @@ export function AuditFiltersBar({
   ];
 
   return (
-    <div className="mt-3.5 rounded-xl border border-line bg-card p-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <div className={surfaceClass({ padding: "sm", className: "mt-3.5" })}>
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_repeat(2,minmax(0,0.75fr))]">
         <form
           onSubmit={onSubmitSearch}
@@ -45,7 +46,7 @@ export function AuditFiltersBar({
               type="search"
               value={searchInput}
               onChange={(event) => onSearchInputChange(event.target.value)}
-              placeholder="Buscar por acción, ID de solicitud o UUID…"
+              placeholder="Buscar por acción o código de solicitud…"
               aria-label="Buscar en auditoría"
               maxLength={100}
               disabled={disabled}

@@ -1,15 +1,15 @@
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { TextareaField } from "../../textareaField";
+import { Field } from "../../../molecules/field";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const valuesChanges = useListChanges("values", data.values, onChange);
@@ -117,14 +117,13 @@ export function IdentityBlockEditor({ data, onChange, fieldErrors, disabled }) {
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3"
             >
               <ItemChangeBadge changes={valuesChanges} index={index} disabled={disabled} />
-              <div className="flex items-center justify-between gap-2">
-                <Title level="h5" text={`Valor ${index + 1}`} />
-                <RemoveButton
-                  label={`Quitar valor ${index + 1}`}
-                  disabled={disabled || data.values.length <= 1}
-                  onClick={() => removeValue(index)}
-                />
-              </div>
+              <ItemCardHeader
+                label="Valor"
+                index={index}
+                name={item.title}
+                disabled={disabled || data.values.length <= 1}
+                onRemove={() => removeValue(index)}
+              />
               <Field
                 label="Nombre"
                 value={item.title}

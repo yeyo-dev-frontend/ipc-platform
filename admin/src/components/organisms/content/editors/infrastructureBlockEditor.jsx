@@ -1,19 +1,20 @@
+import { itemHeading } from "../../../../helpers/itemHeading";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { moveItem, removeItemAt, updateItemAt } from "../../../../helpers/listItems";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { TextareaField } from "../../textareaField";
-import { EditableItemHeader } from "./editableItemHeader";
+import { Field } from "../../../molecules/field";
+import { TextareaField } from "../../../molecules/textareaField";
+import { EditableItemHeader } from "../../../molecules/content/editors/editableItemHeader";
 import { PhotoSlotField } from "./photoSlotField";
 import { IMAGE_FRAMES } from "../../../../helpers/imageFrames";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 const MIN_ITEMS = 7;
 const MAX_ITEMS = 14;
@@ -102,7 +103,7 @@ export function InfrastructureBlockEditor({ data, onChange, fieldErrors, disable
             <ItemChangeBadge changes={itemsChanges} index={index} disabled={disabled} />
             <EditableItemHeader
               title={
-                (item.title || `Espacio ${index + 1}`) +
+                itemHeading("Espacio", index, item.title) +
                 (index >= MOSAIC_CELLS ? " · solo en el visor" : "")
               }
               index={index}

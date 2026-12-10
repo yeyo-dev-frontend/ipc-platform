@@ -26,7 +26,7 @@ export function AuditEntryRow({ entry, nowMs, isExpanded, onToggle }) {
 
   return (
     <li
-      className={`overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] ${meta.accent}`}
+      className={`overflow-hidden rounded-xl border border-line border-l-4 bg-card shadow-card ${meta.accent}`}
     >
       <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="min-w-0 space-y-1">

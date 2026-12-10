@@ -9,14 +9,14 @@ import {
 } from "react-icons/fi";
 import { eventSituation } from "../../../helpers/eventSituation";
 import { useImagePreview } from "../../../hooks/useImagePreview";
-import { ActionMenu } from "../actionMenu";
+import { ActionMenu } from "../../molecules/actionMenu";
 import { formatLimaRange } from "../../../helpers/eventDates";
 import { Badge } from "../../atoms/badge";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { EventHistory } from "../../organisms/events/eventHistory";
-import { EventScheduleForm } from "../../organisms/events/eventScheduleForm";
+import { EventHistory } from "./eventHistory";
+import { EventScheduleForm } from "./eventScheduleForm";
 
 const PENDING_LABELS = {
   title: "título",
@@ -113,7 +113,7 @@ export function EventCard({
 
   return (
     <li
-      className={`rounded-xl border border-line bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] [&>*:last-child]:rounded-b-xl ${
+      className={`rounded-xl border border-line bg-card shadow-card [&>*:last-child]:rounded-b-xl ${
         event.published
           ? "border-l-4 border-l-blue-light"
           : "border-l-4 border-l-muted/50"
@@ -158,7 +158,7 @@ export function EventCard({
         )}
 
         {hasPending && (
-          <div className="mt-3 flex flex-col gap-3 rounded-md border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col gap-3 rounded-md border border-warning/30 bg-warning/10 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
             <Paragraph
               size="small"
               variant="ink"

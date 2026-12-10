@@ -29,9 +29,9 @@ export const AUDIT_CATEGORY_LABELS = {
 };
 
 const SEVERITY_STYLES = {
-  danger: { variant: "danger", accent: "border-l-[#f87171]" },
-  warning: { variant: "warning", accent: "border-l-[#f59e0b]" },
-  success: { variant: "success", accent: "border-l-[#34d399]" },
+  danger: { variant: "danger", accent: "border-l-danger-light" },
+  warning: { variant: "warning", accent: "border-l-warning" },
+  success: { variant: "success", accent: "border-l-success-light" },
   institutional: { variant: "institutional", accent: "border-l-blue-light" },
   neutral: { variant: "neutral", accent: "border-l-muted/50" },
 };

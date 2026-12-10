@@ -1,3 +1,4 @@
+import { LoadingList } from "../../molecules/loadingList";
 import { FiRefreshCw, FiSearch } from "react-icons/fi";
 import { Input } from "../../atoms/input";
 import { TabsBar } from "../../molecules/tabsBar";
@@ -22,10 +23,10 @@ export function MediaPanel() {
         className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-card p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center"
       >
         <div className="space-y-1.5">
-          <Title id="media-upload-title" level="h4" text="Subir una imagen" />
+          <Title id="media-upload-title" level="h3" className="text-lg leading-snug" text="Subir una imagen" />
           <Paragraph
             size="sm"
-            text="Queda en la Biblioteca para usarla en eventos, convocatorias, carreras y contenido. Si nadie la usa, se borra sola a los pocos días (cada foto sin usar muestra cuándo)."
+            text="Queda en la Biblioteca para usarla en todo el panel. Si nadie la usa, se borra sola a los pocos días."
           />
         </div>
         <LocalImageInput
@@ -42,7 +43,7 @@ export function MediaPanel() {
       <section aria-labelledby="media-library-title" className="grid grid-cols-1 gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Title id="media-library-title" level="h4" text="Biblioteca" />
+            <Title id="media-library-title" level="h3" className="text-lg leading-snug" text="Biblioteca" />
             <Paragraph
               size="sm"
               text={
@@ -96,7 +97,7 @@ export function MediaPanel() {
         </div>
 
         {loading && !data && (
-          <Paragraph role="status" size="sm" text="Cargando biblioteca de imágenes…" />
+          <LoadingList label="Cargando biblioteca de imágenes…" layout="tiles" count={8} />
         )}
 
         {data && !data.items.length && (

@@ -1,15 +1,16 @@
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { TextareaField } from "../../textareaField";
+import { Field } from "../../../molecules/field";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { RemoveButton } from "../../../molecules/removeButton";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const shiftsChanges = useListChanges("shifts", data.shifts, onChange);
@@ -120,14 +121,13 @@ export function ProcessBlockEditor({ data, onChange, fieldErrors, disabled }) {
             className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3"
           >
             <ItemChangeBadge changes={stepsChanges} index={index} disabled={disabled} />
-            <div className="flex items-center justify-between gap-2">
-              <Title level="h5" text={`Paso ${index + 1}`} />
-              <RemoveButton
-                  label={`Quitar paso ${index + 1}`}
-                  disabled={disabled || data.steps.length <= 1}
-                  onClick={() => removeListItem("steps", index)}
-                />
-            </div>
+            <ItemCardHeader
+                label="Paso"
+                index={index}
+                name={step.title}
+                disabled={disabled || data.steps.length <= 1}
+                onRemove={() => removeListItem("steps", index)}
+              />
             <Field
               label="Título del paso"
               value={step.title}

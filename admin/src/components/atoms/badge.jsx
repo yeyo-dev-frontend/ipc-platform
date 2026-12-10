@@ -4,9 +4,9 @@ const variants = {
   institutional: "border border-blue-light/25 bg-blue/15 text-blue-light",
   neutral: "border border-line bg-soft text-muted",
   light: "border border-white/15 bg-white/10 text-ink",
-  warning: "border border-[#f59e0b]/30 bg-[#f59e0b]/12 text-[#fbbf24]",
-  danger: "border border-[#f87171]/30 bg-[#ef4444]/12 text-[#fca5a5]",
-  success: "border border-[#34d399]/30 bg-[#10b981]/12 text-[#6ee7b7]",
+  warning: "border border-warning/30 bg-warning/12 text-warning-light",
+  danger: "border border-danger-light/30 bg-danger/12 text-danger-soft",
+  success: "border border-success-light/30 bg-success/12 text-success-soft",
 };
 
 export function Badge({

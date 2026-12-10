@@ -32,7 +32,7 @@ export function Select({
         aria-invalid={error || undefined}
         className={twMerge(
           base,
-          error ? "border-[#f87171]" : "border-line hover:border-blue-light/50",
+          error ? "border-danger-light" : "border-line hover:border-blue-light/50",
           className,
         )}
         {...props}
@@ -43,7 +43,7 @@ export function Select({
                 key={opt.value}
                 value={opt.value}
                 disabled={opt.disabled}
-                className="bg-[#121824] font-poppins font-normal text-ink"
+                className="bg-raised font-poppins font-normal text-ink"
               >
                 {opt.text ?? opt.label}
               </option>

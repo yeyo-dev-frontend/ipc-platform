@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import {
-  FiCheck,
   FiEdit2,
   FiEye,
   FiEyeOff,
@@ -16,20 +15,20 @@ import { Input } from "../../atoms/input";
 import { Label } from "../../atoms/label";
 import { Paragraph } from "../../atoms/paragraph";
 import { Title } from "../../atoms/titles";
-import { Field } from "../field";
-import { TextareaField } from "../textareaField";
+import { DocumentTextsForm } from "./documentTextsForm";
+import { PendingVersionNotice } from "./pendingVersionNotice";
 import { useFeedback } from "../../../context/feedbackContext";
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
 function statusBadge(doc) {
   if (doc.status === "published" && doc.hasPendingFile)
-    return { label: "Publicado · nueva versión pendiente", variant: "warning" };
+    return { label: "En la web · nueva versión pendiente", variant: "warning" };
   if (doc.status === "published")
-    return { label: "Publicado oficial", variant: "success" };
+    return { label: "En la web", variant: "success" };
   if (doc.status === "draft")
-    return { label: "Borrador privado", variant: "warning" };
-  return { label: "Sin PDF oficial (usa referencia)", variant: "neutral" };
+    return { label: "Borrador sin publicar", variant: "warning" };
+  return { label: "Sin PDF", variant: "neutral" };
 }
 
 export function DocumentSlotCard({
@@ -47,8 +46,6 @@ export function DocumentSlotCard({
   const [editing, setEditing] = useState(false);
   const { confirm } = useFeedback();
   const [dragging, setDragging] = useState(false);
-  const [title, setTitle] = useState(doc.title);
-  const [description, setDescription] = useState(doc.description);
   const [localError, setLocalError] = useState("");
 
   const badge = statusBadge(doc);
@@ -67,20 +64,13 @@ export function DocumentSlotCard({
   }
 
   function startEdit() {
-    setTitle(doc.title);
-    setDescription(doc.description);
     setLocalError("");
     setEditing(true);
   }
 
-  async function submitMeta(event) {
-    event.preventDefault();
+  async function submitMeta(texts) {
     setLocalError("");
-    const ok = await onSaveMeta(doc, {
-      title: title.trim(),
-      description: description.trim(),
-    });
-    if (ok) setEditing(false);
+    if (await onSaveMeta(doc, texts)) setEditing(false);
   }
 
   return (
@@ -99,7 +89,7 @@ export function DocumentSlotCard({
       className={`flex flex-col justify-between gap-4 rounded-xl border p-5 transition-colors ${
         dragging
           ? "border-blue-light bg-blue/10"
-          : "border-line bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          : "border-line bg-card shadow-card"
       }`}
     >
       <div className="space-y-3">
@@ -134,67 +124,13 @@ export function DocumentSlotCard({
         )}
 
         {doc.hasPendingFile && (
-          <div className="space-y-2.5 rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/8 p-3 font-poppins text-xs">
-            <div className="flex items-center gap-2 font-semibold text-[#fcd34d]">
-              <FiUploadCloud aria-hidden="true" className="shrink-0" />
-              <span className="truncate">
-                Nueva versión: {doc.pendingFileName}
-              </span>
-              <span className="shrink-0 font-normal text-muted">
-                ({formatFileSize(doc.pendingSizeBytes)})
-              </span>
-            </div>
-            <p className="text-ink/80">
-              La web sigue mostrando el PDF actual hasta que publiques esta versión.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => onPreview(doc, { pending: true })}
-              >
-                <FiEye aria-hidden="true" />
-                Ver nueva versión
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={busy}
-                onClick={async () => {
-                  const accepted = await confirm({
-                    title: `¿Publicar la nueva versión de «${doc.title}»?`,
-                    message: `«${doc.pendingFileName}» sustituirá en la web a «${doc.fileName}». El enlace público sigue siendo el mismo; el PDF anterior se borra del servidor.`,
-                    confirmText: "Publicar nueva versión",
-                    secondaryText: "Ver nueva versión",
-                  });
-                  if (accepted === true) onPublish(doc);
-                  else if (accepted === "secondary") onPreview(doc, { pending: true });
-                }}
-              >
-                Publicar nueva versión
-              </Button>
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                disabled={busy}
-                onClick={async () => {
-                  const accepted = await confirm({
-                    tone: "danger",
-                    title: "¿Descartar la nueva versión?",
-                    message: `Se borrará «${doc.pendingFileName}». La web seguirá mostrando el PDF actual.`,
-                    confirmText: "Descartar nueva versión",
-                  });
-                  if (accepted) onDiscardPending(doc);
-                }}
-              >
-                Descartar
-              </Button>
-            </div>
-          </div>
+          <PendingVersionNotice
+            doc={doc}
+            busy={busy}
+            onPreview={onPreview}
+            onPublish={onPublish}
+            onDiscard={onDiscardPending}
+          />
         )}
 
         {localError && (
@@ -202,43 +138,13 @@ export function DocumentSlotCard({
         )}
 
         {editing && (
-          <form
-            onSubmit={submitMeta}
-            className="space-y-3 rounded-lg border border-blue-light/30 bg-surface p-3"
-          >
-            <Field
-              label="Título visible en la web"
-              value={title}
-              maxLength={140}
-              disabled={busy}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-            <TextareaField
-              label="Descripción breve"
-              rows={2}
-              value={description}
-              maxLength={400}
-              disabled={busy}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-            <div className="flex gap-2">
-              <Button type="submit" variant="primary" size="sm" disabled={busy}>
-                <FiCheck aria-hidden="true" />
-                Guardar textos
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => setEditing(false)}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </form>
+          <DocumentTextsForm
+            doc={doc}
+            busy={busy}
+            onSave={submitMeta}
+            onCancel={() => setEditing(false)}
+          />
         )}
-
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
@@ -257,7 +163,7 @@ export function DocumentSlotCard({
           <Label
             htmlFor={inputId}
             variant="light"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1d4ed8] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-light/25 bg-blue px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-strong peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60"
           >
             <FiUploadCloud aria-hidden="true" />
             {doc.published

@@ -1,4 +1,4 @@
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 import { Fragment } from "react";
 import {
   fieldErrorFor,
@@ -6,10 +6,10 @@ import {
 } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { SelectField } from "../../selectField";
+import { Field } from "../../../molecules/field";
+import { SelectField } from "../../../molecules/selectField";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
 
 const SLOT_LABELS = [

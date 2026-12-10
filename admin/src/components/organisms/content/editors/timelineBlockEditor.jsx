@@ -1,19 +1,19 @@
-import { SectionChanges } from "../sectionChanges";
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 import { Fragment } from "react";
 import {
   fieldErrorFor,
   TIMELINE_ICON_OPTIONS,
 } from "../../../../helpers/contentMeta";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { SelectField } from "../../selectField";
-import { TextareaField } from "../../textareaField";
+import { Field } from "../../../molecules/field";
+import { SelectField } from "../../../molecules/selectField";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
 
 export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const milestonesChanges = useListChanges("milestones", data.milestones, onChange);
@@ -85,17 +85,13 @@ export function TimelineBlockEditor({ data, onChange, fieldErrors, disabled }) {
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
               <ItemChangeBadge changes={milestonesChanges} index={index} disabled={disabled} />
-              <div className="flex items-center justify-between gap-2">
-                <Title
-                  level="h5"
-                  text={`Hito ${String(index + 1).padStart(2, "0")}`}
-                />
-                <RemoveButton
-                  label={`Quitar hito ${index + 1}`}
-                  disabled={disabled || data.milestones.length <= 1}
-                  onClick={() => removeMilestone(index)}
-                />
-              </div>
+              <ItemCardHeader
+                label="Hito"
+                index={index}
+                name={item.title}
+                disabled={disabled || data.milestones.length <= 1}
+                onRemove={() => removeMilestone(index)}
+              />
               <Field
                 label="Título"
                 value={item.title}

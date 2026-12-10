@@ -1,16 +1,16 @@
+import { ItemCardHeader } from "../../../molecules/itemCardHeader";
 import { Fragment } from "react";
 import { fieldErrorFor } from "../../../../helpers/contentMeta";
 import { Paragraph } from "../../../atoms/paragraph";
 import { Title } from "../../../atoms/titles";
-import { Field } from "../../field";
-import { TextareaField } from "../../textareaField";
+import { Field } from "../../../molecules/field";
+import { TextareaField } from "../../../molecules/textareaField";
 import { useListReveal } from "../../../../hooks/useListReveal";
-import { AddItemButton } from "../../addItemButton";
+import { AddItemButton } from "../../../molecules/addItemButton";
 import { useListChanges } from "../../../../hooks/useListChanges";
-import { ItemChangeBadge, RemovedItems } from "../itemChanges";
+import { ItemChangeBadge, RemovedItems } from "../../../molecules/content/itemChanges";
 import { itemKey } from "../../../../helpers/itemKeys";
-import { RemoveButton } from "../../removeButton";
-import { SectionChanges } from "../sectionChanges";
+import { SectionChanges } from "../../../molecules/content/sectionChanges";
 
 export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
   const sectionsChanges = useListChanges("sections", data.sections, onChange);
@@ -109,14 +109,13 @@ export function PrivacyBlockEditor({ data, onChange, fieldErrors, disabled }) {
               className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-card p-3.5"
             >
               <ItemChangeBadge changes={sectionsChanges} index={index} disabled={disabled} />
-              <div className="flex items-center justify-between gap-2">
-                <Title level="h5" text={`Sección ${index + 1}`} />
-                <RemoveButton
-                  label={`Quitar sección ${index + 1}`}
-                  disabled={disabled || data.sections.length <= 1}
-                  onClick={() => removeSection(index)}
-                />
-              </div>
+              <ItemCardHeader
+                label="Sección"
+                index={index}
+                name={section.title}
+                disabled={disabled || data.sections.length <= 1}
+                onRemove={() => removeSection(index)}
+              />
               <Field
                 label="Encabezado"
                 value={section.title}
