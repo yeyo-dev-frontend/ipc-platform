@@ -180,7 +180,10 @@ export function createInquiryRepository(db) {
           },
           select: summarySelect,
         });
-        return { result: mapSummary(updated), targetId: updated.id };
+        return {
+          result: { ...mapSummary(updated), previousStatus: current.status },
+          targetId: updated.id,
+        };
       });
     },
 
@@ -217,7 +220,10 @@ export function createInquiryRepository(db) {
             },
             select: summarySelect,
           });
-          return { result: mapSummary(updated), targetId: updated.id };
+          return {
+            result: { ...mapSummary(updated), previousStatus: current.status },
+            targetId: updated.id,
+          };
         },
         { adminOnly: true },
       );
@@ -238,7 +244,10 @@ export function createInquiryRepository(db) {
           },
           select: summarySelect,
         });
-        return { result: mapSummary(updated), targetId: updated.id };
+        return {
+          result: { ...mapSummary(updated), previousStatus: current.status },
+          targetId: updated.id,
+        };
       });
     },
 

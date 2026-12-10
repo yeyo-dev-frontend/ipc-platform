@@ -9,6 +9,7 @@ import { createAuthRoutes } from "./modules/auth/authRoutes.js";
 import { createEventRepository } from "./modules/events/eventRepository.js";
 import { createPublicEventRoutes, createAdminEventRoutes } from "./modules/events/eventRoutes.js";
 import { createInquiryRepository } from "./modules/inquiries/inquiryRepository.js";
+import { createInquiryNotifier } from "./modules/inquiries/inquiryNotifier.js";
 import {
   createPublicInquiryRoutes,
   createAdminInquiryRoutes,
@@ -85,10 +86,14 @@ export async function createApp({
   app.route("/api/v1/events", createPublicEventRoutes(events));
   app.route("/api/v1/admin/events", createAdminEventRoutes(events, service, config));
   const inquiries = createInquiryRepository(db);
-  const publicInquiries = createPublicInquiryRoutes(inquiries, service, clientIp);
+  const inquiryNotifier = createInquiryNotifier({ db, mailer, origin: config.origin });
+  const publicInquiries = createPublicInquiryRoutes(inquiries, service, clientIp, inquiryNotifier);
   app.route("/api/v1/inquiries", publicInquiries);
   app.route("/contact", publicInquiries);
-  app.route("/api/v1/admin/inquiries", createAdminInquiryRoutes(inquiries, service, config));
+  app.route(
+    "/api/v1/admin/inquiries",
+    createAdminInquiryRoutes(inquiries, service, config, inquiryNotifier),
+  );
   const admissionCampaigns = createAdmissionCampaignRepository(db);
   app.route("/api/v1/admissions", createPublicAdmissionRoutes(admissionCampaigns));
   app.route(
