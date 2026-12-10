@@ -1,5 +1,5 @@
 import { surfaceClass } from "../../helpers/surface";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowUpRight, FiPlus } from "react-icons/fi";
 import { Badge } from "../atoms/badge";
 import { Link } from "../atoms/links";
 import { Paragraph } from "../atoms/paragraph";
@@ -13,13 +13,15 @@ export function AreaCard({
   pending,
   scopeLabel,
   scopeVariant = "neutral",
+  shortcut,
 }) {
   return (
-    <article className={surfaceClass({ padding: "none", className: "group transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-blue-light/45 hover:bg-soft/60" })}>
+    <article className={surfaceClass({ padding: "none", className: "group relative flex flex-col transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-blue-light/45 hover:bg-soft/60" })}>
+      {/* Toda la tarjeta abre el área; el acceso rápido queda por encima. */}
       <Link
         to={path}
         variant="card"
-        className="flex h-full flex-col justify-between gap-4 p-5 sm:p-6"
+        className="flex flex-1 flex-col justify-between gap-4 p-5 after:absolute after:inset-0 after:rounded-xl sm:p-6"
       >
         <div>
           <div className="flex items-center justify-between gap-3">
@@ -44,6 +46,14 @@ export function AreaCard({
           <Paragraph size="sm" text={description} />
         </div>
       </Link>
+      {shortcut && (
+        <div className="relative z-10 border-t border-line/60 px-5 py-3 sm:px-6">
+          <Link to={shortcut.to} className="min-h-10">
+            <FiPlus aria-hidden="true" />
+            {shortcut.label}
+          </Link>
+        </div>
+      )}
     </article>
   );
 }

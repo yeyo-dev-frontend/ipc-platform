@@ -2,7 +2,6 @@ import { Image } from "@ipc/image";
 import {
   FiCalendar,
   FiClock,
-  FiImage,
   FiPauseCircle,
   FiSlash,
   FiTrash2,
@@ -41,12 +40,12 @@ function situationVariant(status) {
 function EventThumbnail({ url, crop }) {
   const preview = useImagePreview({ file: null, url: url || "" });
   return (
-    <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-line bg-surface sm:w-36">
+    <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-line bg-blue-dark sm:w-36">
       {preview.src ? (
         <Image fill crop={crop} src={preview.src} alt="" draggable={false} />
       ) : (
-        <span className="absolute inset-0 grid place-content-center text-xl text-muted/70">
-          <FiImage aria-label="Sin foto" />
+        <span className="absolute inset-0 grid place-content-center bg-blue-dark font-poppins text-[11px] text-white/70">
+          Sin foto
         </span>
       )}
     </div>

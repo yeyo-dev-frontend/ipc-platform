@@ -30,6 +30,9 @@ export function ImageFramer({
   const [size, setSize] = useState(null);
   const stageRef = useRef(null);
   const dragging = useRef(false);
+  // En pantallas táctiles la foto no captura el dedo: deslizar sobre ella
+  // desplaza la página y un toque corto marca el punto.
+  const touchStart = useRef(null);
   const low = isLowResolution(size, preset?.recommended);
 
   function pointAt(event) {
@@ -107,13 +110,28 @@ export function ImageFramer({
               onKeyDown={handleKey}
               onPointerDown={(event) => {
                 if (disabled || event.button !== 0 || !size) return;
+                if (event.pointerType === "touch") {
+                  touchStart.current = { x: event.clientX, y: event.clientY };
+                  return;
+                }
                 dragging.current = true;
                 event.currentTarget.setPointerCapture(event.pointerId);
                 pointAt(event);
               }}
               onPointerMove={(event) => dragging.current && pointAt(event)}
-              onPointerUp={() => {
+              onPointerUp={(event) => {
                 dragging.current = false;
+                const start = touchStart.current;
+                touchStart.current = null;
+                if (
+                  start &&
+                  Math.hypot(event.clientX - start.x, event.clientY - start.y) < 10
+                )
+                  pointAt(event);
+              }}
+              onPointerCancel={() => {
+                dragging.current = false;
+                touchStart.current = null;
               }}
               onLostPointerCapture={() => {
                 dragging.current = false;
@@ -124,7 +142,7 @@ export function ImageFramer({
                   ? `min(100%, ${(18 * size.width) / size.height}rem)`
                   : "100%",
               }}
-              className={`relative mx-auto touch-none select-none overflow-hidden rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              className={`relative mx-auto touch-manipulation select-none overflow-hidden rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                 disabled ? "" : "cursor-crosshair"
               }`}
             >
@@ -155,7 +173,7 @@ export function ImageFramer({
           <Paragraph
             size="small"
             className="text-muted"
-            text="Haz clic o arrastra sobre la foto. Con el teclado, usa las flechas (Mayús para ir más rápido)."
+            text="Toca o haz clic sobre la foto (con el ratón también puedes arrastrar). Con el teclado, usa las flechas; Mayús va más rápido."
           />
         </div>
 

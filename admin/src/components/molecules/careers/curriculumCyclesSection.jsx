@@ -76,6 +76,7 @@ export function CurriculumCyclesSection({
                 items={courses}
                 minItems={1}
                 maxItems={MAX_COURSES}
+                addLabel="Añadir curso"
                 fieldPrefix={`curriculumCycles.${index}.courses`}
                 fieldErrors={fieldErrors}
                 disabled={disabled}
