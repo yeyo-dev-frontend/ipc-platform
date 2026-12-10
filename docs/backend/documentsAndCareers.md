@@ -17,7 +17,7 @@ Contratos vigentes de la **Etapa 3** de contenido institucional: gestión de arc
 
 ### Endpoints públicos
 
-- `GET /api/v1/documents` (`no-store`): devuelve únicamente los documentos con `published: true` indexados por `slotKey`.
+- `GET /api/v1/documents` (`no-cache` + `ETag`, `304` si no cambió): devuelve únicamente los documentos con `published: true` indexados por `slotKey`.
 - `GET /api/v1/documents/:slotKey/file`:
   - Publicado → `200 application/pdf`, `Cache-Control: public, no-cache`, `ETag: "<sha256>"` (`304 Not Modified` si coincide `If-None-Match`), `Content-Disposition: inline` (o `attachment` con `?download=1`).
   - Borrador → `404` para visitantes; `200 private, no-store` únicamente con `Authorization: Bearer <jwt>` de rol `admin`.
@@ -38,8 +38,8 @@ Contratos vigentes de la **Etapa 3** de contenido institucional: gestión de arc
 
 ### Endpoints públicos
 
-- `GET /api/v1/careers` (`no-store`): devuelve únicamente las carreras publicadas indexadas por `slug`.
-- `GET /api/v1/careers/:slug` (`no-store`): devuelve una carrera publicada o `404`.
+- `GET /api/v1/careers` (`no-cache` + `ETag`): devuelve únicamente las carreras publicadas indexadas por `slug`.
+- `GET /api/v1/careers/:slug` (`no-cache` + `ETag`): devuelve una carrera publicada o `404`.
 
 ### Endpoints administrativos (solo rol `admin`, CSRF en mutaciones)
 

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
+import { revalidate } from "../../middleware/publicCache.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
 import { parsePageQuery } from "../../middleware/queryParams.js";
@@ -33,8 +34,8 @@ function parseRevisionNumber(c) {
 
 export function createPublicContentRoutes(content) {
   const routes = new Hono();
-  routes.get("/", noStore, async (c) => c.json({ data: await content.getPublicBlocks() }));
-  routes.get("/:key", noStore, async (c) => {
+  routes.get("/", revalidate, async (c) => c.json({ data: await content.getPublicBlocks() }));
+  routes.get("/:key", revalidate, async (c) => {
     const key = assertBlockKey(c);
     return c.json({ data: await content.getPublicBlock(key) });
   });

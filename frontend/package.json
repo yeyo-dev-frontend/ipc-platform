@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/eventLifecycle.test.js tests/calendarChanges.test.js tests/submitContact.test.js tests/siteContent.test.js tests/pdfPageWindow.test.js tests/pagesSmoke.test.js --test-force-exit",
+    "test": "node --test tests/eventLifecycle.test.js tests/calendarChanges.test.js tests/submitContact.test.js tests/siteContent.test.js tests/pdfPageWindow.test.js tests/liveRefresh.test.js tests/pagesSmoke.test.js --test-force-exit",
     "test:events": "node --test tests/eventLifecycle.test.js tests/calendarChanges.test.js"
   },
   "dependencies": {

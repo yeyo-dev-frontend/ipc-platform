@@ -1,5 +1,11 @@
 # Backend y administración: punto de entrada
 
+## Cambios visibles al instante en el sitio y el panel — 10 de diciembre de 2026
+
+- **Sitio:** `SiteContentProvider` (contenido, documentos y carreras) y `useAdmissionCampaign` usan `useLiveRefresh` (`frontend/src/helpers/liveRefresh.js`): consultan al abrir, cada 15 s con la pestaña visible y al instante al volver a ella (cambio de pestaña, foco u `online`). Antes había un mínimo de 30 s al volver y la convocatoria no se actualizaba nunca. Solo se repinta si la respuesta cambió. La agenda de eventos ya consultaba cada 15 s.
+- **Backend:** `GET /api/v1/content`, `/content/:key`, `/documents`, `/careers`, `/careers/:slug` y `/admissions/campaign` pasan de `no-store` a `Cache-Control: no-cache` + `ETag` (`src/middleware/publicCache.js`, `hono/etag`): sin cambios responden `304` sin cuerpo.
+- **Panel:** `services/session/sessionWatch.js` consulta `GET /auth/me` cada 15 s (y al volver a la pestaña) mientras hubo uso real en los últimos 5 min. Si el servidor revocó la sesión (cambio de rol, desactivación), el panel vuelve al acceso con un aviso en vez de seguir mostrando las áreas del rol anterior. «Cuentas del personal» se actualiza solo cada 30 s (pausado con una acción abierta).
+
 ## Portada y galerías editables, sección Medios y cierre del correo — 8 de diciembre de 2026
 
 - **Contenido (15 bloques):** nuevos `home.hero` (frase, título y 1–6 fotos del carrusel de Inicio), `studentLife.activities` (3–12 actividades con foto) y `studentLife.infrastructure` (7–14 espacios con foto y categoría) en `backend/src/modules/content/contentCatalogMedia.js`. Cada foto es de la Biblioteca (`imageUrl`) o una foto base del sitio (`preset`), así publicar solo textos conserva las fotos actuales. Sin publicación, el sitio usa su contenido base. Detalle en [content.md](backend/content.md).

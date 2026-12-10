@@ -18,6 +18,7 @@ import {
   setLocked,
 } from "./sessionLockState";
 import { expireIdleSession, syncSessionTimers } from "./sessionTimers";
+import { syncSessionWatch } from "./sessionWatch";
 
 // El servidor solo cuenta como actividad este aviso (las consultas automáticas no):
 // se envía como mucho una vez por minuto, con un envío final para el último tramo.
@@ -120,6 +121,7 @@ setSessionHook((session) => {
     lastPingAt = 0;
   }
   syncSessionTimers(session);
+  syncSessionWatch(session);
 });
 
 export function acceptSession(session) {

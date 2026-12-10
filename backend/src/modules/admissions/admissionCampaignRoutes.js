@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
+import { revalidate } from "../../middleware/publicCache.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
 import { assertUuidParam, parsePageQuery } from "../../middleware/queryParams.js";
@@ -16,7 +17,7 @@ const assertCampaignId = (c) => assertUuidParam(c, "id", missingCampaign);
 
 export function createPublicAdmissionRoutes(campaigns) {
   const routes = new Hono();
-  routes.get("/campaign", noStore, async (c) => c.json({ data: await campaigns.getPublished() }));
+  routes.get("/campaign", revalidate, async (c) => c.json({ data: await campaigns.getPublished() }));
   return routes;
 }
 

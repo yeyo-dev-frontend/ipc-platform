@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
+import { revalidate } from "../../middleware/publicCache.js";
 import { jsonBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
 import { AppError } from "../../middleware/errors.js";
@@ -22,8 +23,8 @@ function assertCareerSlug(c) {
 
 export function createPublicCareerRoutes(careers) {
   const routes = new Hono();
-  routes.get("/", noStore, async (c) => c.json({ data: await careers.getPublicCareers() }));
-  routes.get("/:slug", noStore, async (c) => {
+  routes.get("/", revalidate, async (c) => c.json({ data: await careers.getPublicCareers() }));
+  routes.get("/:slug", revalidate, async (c) => {
     const slug = assertCareerSlug(c);
     return c.json({ data: await careers.getPublicCareer(slug) });
   });

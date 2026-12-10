@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authenticate, requireCsrf } from "../../middleware/authenticate.js";
 import { adminRequest, noStore } from "../../middleware/adminRequest.js";
+import { revalidate } from "../../middleware/publicCache.js";
 import { jsonBody, limitBody } from "../../middleware/requestBody.js";
 import { readInput } from "../../middleware/readInput.js";
 import { AppError } from "../../middleware/errors.js";
@@ -20,7 +21,7 @@ function assertSlotKey(c) {
 
 export function createPublicDocumentRoutes(documents) {
   const routes = new Hono();
-  routes.get("/", noStore, async (c) => c.json({ data: await documents.getPublicDocuments() }));
+  routes.get("/", revalidate, async (c) => c.json({ data: await documents.getPublicDocuments() }));
   routes.get("/:slotKey/file", async (c) => {
     c.header("Cache-Control", "no-store");
     c.header("X-Content-Type-Options", "nosniff");

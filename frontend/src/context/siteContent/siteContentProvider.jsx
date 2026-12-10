@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useLiveRefresh } from "@/hooks/globals/useLiveRefresh";
 import { SiteContentContext } from "./siteContentContext";
-
-const REFRESH_MIN_INTERVAL_MS = 30_000;
 
 async function fetchJsonSafe(url, signal) {
   const response = await fetch(url, {
@@ -18,64 +17,37 @@ export function SiteContentProvider({ children }) {
   const [documents, setDocuments] = useState({});
   const [careers, setCareers] = useState({});
   const [loaded, setLoaded] = useState(false);
-  const lastFetchedRef = useRef(0);
+  // Última respuesta de cada recurso: si no cambió, no se vuelve a pintar la página.
+  const lastRef = useRef({});
 
-  useEffect(() => {
-    let active = true;
-    let controller = null;
+  const fetchAll = useCallback(async (signal) => {
+    try {
+      const [contentRes, docsRes, careersRes] = await Promise.allSettled([
+        fetchJsonSafe("/api/v1/content", signal),
+        fetchJsonSafe("/api/v1/documents", signal),
+        fetchJsonSafe("/api/v1/careers", signal),
+      ]);
+      if (signal.aborted) return;
 
-    async function fetchAll(force = false) {
-      const now = Date.now();
-      if (!force && now - lastFetchedRef.current < REFRESH_MIN_INTERVAL_MS) {
-        return;
-      }
-      controller?.abort();
-      controller = new AbortController();
-      try {
-        const [contentRes, docsRes, careersRes] = await Promise.allSettled([
-          fetchJsonSafe("/api/v1/content", controller.signal),
-          fetchJsonSafe("/api/v1/documents", controller.signal),
-          fetchJsonSafe("/api/v1/careers", controller.signal),
-        ]);
-        if (!active) return;
-
-        let gotAny = false;
-        if (contentRes.status === "fulfilled" && contentRes.value?.data?.blocks) {
-          setBlocks(contentRes.value.data.blocks);
-          gotAny = true;
-        }
-        if (docsRes.status === "fulfilled" && docsRes.value?.data?.documents) {
-          setDocuments(docsRes.value.data.documents);
-          gotAny = true;
-        }
-        if (careersRes.status === "fulfilled" && careersRes.value?.data?.careers) {
-          setCareers(careersRes.value.data.careers);
-          gotAny = true;
-        }
-        if (gotAny) lastFetchedRef.current = Date.now();
-      } catch {
-        // Conserva valores base o últimos datos publicados si el backend no responde.
-      } finally {
-        if (active) setLoaded(true);
-      }
+      const apply = (key, result, pick, setter) => {
+        const value = result.status === "fulfilled" ? pick(result.value) : null;
+        if (!value) return;
+        const serialized = JSON.stringify(value);
+        if (lastRef.current[key] === serialized) return;
+        lastRef.current[key] = serialized;
+        setter(value);
+      };
+      apply("blocks", contentRes, (body) => body?.data?.blocks, setBlocks);
+      apply("documents", docsRes, (body) => body?.data?.documents, setDocuments);
+      apply("careers", careersRes, (body) => body?.data?.careers, setCareers);
+    } catch {
+      // Conserva valores base o últimos datos publicados si el backend no responde.
+    } finally {
+      if (!signal.aborted) setLoaded(true);
     }
-
-    fetchAll(true);
-
-    const handleVisible = () => {
-      if (document.visibilityState === "visible") fetchAll(false);
-    };
-    const handleFocus = () => fetchAll(false);
-
-    document.addEventListener("visibilitychange", handleVisible);
-    window.addEventListener("focus", handleFocus);
-    return () => {
-      active = false;
-      controller?.abort();
-      document.removeEventListener("visibilitychange", handleVisible);
-      window.removeEventListener("focus", handleFocus);
-    };
   }, []);
+
+  useLiveRefresh(fetchAll);
 
   const value = useMemo(
     () => ({ blocks, documents, careers, loaded }),

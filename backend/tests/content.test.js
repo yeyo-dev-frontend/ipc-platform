@@ -98,8 +98,15 @@ test("Contenido institucional: permisos solo admin, esquemas estrictos, borrador
     // 2. Público vacío inicialmente y 404 para bloque sin publicar o inexistente
     const initialPublic = await ctx.app.request("/api/v1/content");
     assert.equal(initialPublic.status, 200);
-    assert.equal(initialPublic.headers.get("cache-control"), "no-store");
+    // El sitio lo consulta a menudo: se revalida siempre y sin cambios responde 304.
+    assert.equal(initialPublic.headers.get("cache-control"), "no-cache");
+    const initialEtag = initialPublic.headers.get("etag");
+    assert.ok(initialEtag);
     assert.deepEqual((await initialPublic.json()).data.blocks, {});
+    const unchanged = await ctx.app.request("/api/v1/content", {
+      headers: { "If-None-Match": initialEtag },
+    });
+    assert.equal(unchanged.status, 304);
     assert.equal((await ctx.app.request("/api/v1/content/admissions.fees")).status, 404);
     assert.equal((await ctx.app.request("/api/v1/content/bloque.desconocido")).status, 404);
 
@@ -198,7 +205,13 @@ test("Contenido institucional: permisos solo admin, esquemas estrictos, borrador
     assert.equal(pub1.revision.revisionNumber, 1);
     assert.equal(pub1.revision.summary, "Primera publicación oficial");
 
-    const publicAfterV1 = (await (await ctx.app.request("/api/v1/content")).json()).data;
+    // Publicar cambia la ETag: quien tenía la versión anterior recibe el contenido nuevo.
+    const afterPublish = await ctx.app.request("/api/v1/content", {
+      headers: { "If-None-Match": initialEtag },
+    });
+    assert.equal(afterPublish.status, 200);
+    assert.notEqual(afterPublish.headers.get("etag"), initialEtag);
+    const publicAfterV1 = (await afterPublish.json()).data;
     assert.equal(publicAfterV1.blocks["admissions.fees"].items[0].amount, 110);
     const singlePublic = (await (await ctx.app.request("/api/v1/content/admissions.fees")).json())
       .data;

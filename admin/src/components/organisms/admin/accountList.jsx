@@ -1,5 +1,5 @@
 import { LoadingList } from "../../molecules/loadingList";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import {
   changeAccountRole,
@@ -11,6 +11,7 @@ import { getSession } from "../../../services/session";
 import { issueRecovery } from "../../../services/accountRecovery";
 import { reissueActivation } from "../../../services/reissueActivation";
 import { useFeedback } from "../../../context/feedbackContext";
+import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { readReauth } from "../../../helpers/accountActions";
 import { Button } from "../../atoms/button";
 import { Paragraph } from "../../atoms/paragraph";
@@ -53,6 +54,27 @@ export function AccountList({ revision, onIssued }) {
     };
   }, [requestKey]);
 
+  // Mantiene el listado al día (activaciones, cambios hechos desde otra pestaña o por
+  // otra persona) sin parpadeos; se pausa mientras hay una acción abierta.
+  const changedAtRef = useRef(0);
+  const silentRefresh = useCallback(() => {
+    const startedAt = Date.now();
+    listAccounts()
+      .then(({ accounts: loaded }) => {
+        // Una acción terminada mientras tanto manda: esta respuesta ya llegaría vieja.
+        if (changedAtRef.current >= startedAt) return;
+        setFetched((current) =>
+          current.key === requestKey && current.accounts
+            ? { ...current, accounts: loaded }
+            : current,
+        );
+      })
+      .catch(() => {});
+  }, [requestKey]);
+  useAutoRefresh(silentRefresh, {
+    paused: Boolean(pending) || submittingId !== null,
+  });
+
   const accounts = fetched.key === requestKey ? fetched.accounts : null;
   const error =
     (pending ? "" : actionError) ||
@@ -63,6 +85,7 @@ export function AccountList({ revision, onIssued }) {
   ).length;
 
   function replaceAccount(updated, changes = {}) {
+    changedAtRef.current = Date.now();
     setFetched((current) => ({
       ...current,
       accounts: (current.accounts || []).map((item) =>
