@@ -88,7 +88,7 @@ export function MediaPanel() {
               type="search"
               value={media.searchInput}
               onChange={(event) => media.setSearchInput(event.target.value)}
-              placeholder="Buscar por dónde se usa (evento, carrera, bloque…)"
+              placeholder="Buscar por evento, carrera o bloque…"
               aria-label="Buscar imágenes por dónde se usan"
               maxLength={100}
               className="min-h-11 py-1.5 pl-9 text-base sm:min-h-10 sm:text-sm"

@@ -82,7 +82,7 @@ export function ContentPanel() {
         {manager.catalog?.counts && (
           <div className="flex flex-wrap gap-2">
             <Badge
-              variant="success"
+              variant={manager.catalog.counts.all > 0 && manager.catalog.counts.published === manager.catalog.counts.all ? "success" : "neutral"}
               text={`${manager.catalog.counts.published} de ${manager.catalog.counts.all} publicados`}
             />
             {manager.catalog.counts.withDrafts > 0 && (

@@ -70,6 +70,15 @@
     color: var(--color-ink);
     background-color: var(--color-surface);
     -webkit-tap-highlight-color: transparent;
+    /* La barra superior fija del celular no debe tapar el campo enfocado ni
+       el destino de un salto (scrollIntoView, enlaces #). */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    :root {
+      scroll-padding-top: 1.5rem;
+    }
   }
 }
 
@@ -134,5 +143,32 @@
 @media (prefers-reduced-motion: reduce) {
   .toast-enter {
     animation: none;
+  }
+}
+
+/* Desplegables (<details>): flecha propia en lugar del triángulo del sistema,
+   alineada con el texto aunque ocupe dos líneas. */
+@layer base {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--color-blue-light);
+    border-bottom: 2px solid var(--color-blue-light);
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+  }
+  details[open] > summary::before {
+    transform: rotate(45deg);
   }
 }

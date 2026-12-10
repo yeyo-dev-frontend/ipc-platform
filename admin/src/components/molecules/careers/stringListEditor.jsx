@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
+import { FiPlus } from "react-icons/fi";
+import { Button } from "../../atoms/button";
 import { fieldErrorFor } from "../../../helpers/contentMeta";
 import { Field } from "../field";
 import { RemoveButton } from "../removeButton";
@@ -14,6 +16,7 @@ export function StringListEditor({
   fieldErrors,
   disabled,
   onChange,
+  addLabel,
   className = "grid gap-2.5",
 }) {
   const listRef = useRef(null);
@@ -83,6 +86,22 @@ export function StringListEditor({
           />
         </div>
       ))}
+      {/* En el celular no siempre se ve el Enter: botón visible para añadir. */}
+      {addLabel && items.length < maxItems && (
+        <Button
+          variant="link"
+          size="sm"
+          disabled={disabled}
+          className="justify-self-start"
+          onClick={() => {
+            onChange([...items, ""]);
+            focusItem(items.length);
+          }}
+        >
+          <FiPlus aria-hidden="true" />
+          {addLabel}
+        </Button>
+      )}
     </div>
   );
 }

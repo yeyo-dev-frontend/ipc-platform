@@ -114,6 +114,7 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
   }
   return (
     <form
+      id="event-form"
       ref={formRef}
       noValidate
       aria-busy={busy}
@@ -121,7 +122,7 @@ export function EventForm({ event: original, onSaved, onCancel, onValuesChange }
         if (EVENT_TRACKED_FIELDS.includes(event.target.name)) trackChanges();
       }}
       onSubmit={submit}
-      className={surfaceClass({ className: "grid min-w-0 gap-4" })}
+      className={surfaceClass({ className: "@container grid min-w-0 gap-4" })}
     >
       <div className="border-b border-line/60 pb-3">
         <Title

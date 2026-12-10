@@ -13,7 +13,7 @@ const SOURCE_OPTIONS = [
 export function MediaSourceTabs({ mode, disabled, onChange }) {
   const group = useId();
   return (
-    <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-line bg-surface p-1.5">
+    <div className="@container grid grid-cols-3 gap-1.5 rounded-lg border border-line bg-surface p-1.5">
       {SOURCE_OPTIONS.map(({ value, label, Icon }) => (
         <Label key={value} className="relative min-w-0 cursor-pointer">
           <Input
@@ -27,10 +27,10 @@ export function MediaSourceTabs({ mode, disabled, onChange }) {
           />
           <Paragraph
             as="span"
-            className="flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-md border border-transparent px-1.5 py-2 text-center text-xs leading-tight font-bold sm:flex-row text-muted transition-colors peer-checked:border-blue-light/30 peer-checked:bg-soft peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 sm:gap-2 sm:text-sm"
+            className="flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-md border border-transparent px-1.5 py-2 text-center text-xs leading-tight font-bold text-muted @md:flex-row transition-colors peer-checked:border-blue-light/30 peer-checked:bg-soft peer-checked:text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 @md:gap-2 @md:text-sm"
           >
             <Icon aria-hidden="true" className="shrink-0 text-base" />
-            <span className="sm:truncate">{label}</span>
+            <span className="@md:truncate">{label}</span>
           </Paragraph>
         </Label>
       ))}

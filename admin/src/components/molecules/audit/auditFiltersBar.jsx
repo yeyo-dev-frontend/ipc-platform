@@ -46,7 +46,7 @@ export function AuditFiltersBar({
               type="search"
               value={searchInput}
               onChange={(event) => onSearchInputChange(event.target.value)}
-              placeholder="Buscar por acción o código de solicitud…"
+              placeholder="Buscar acción o código…"
               aria-label="Buscar en auditoría"
               maxLength={100}
               disabled={disabled}

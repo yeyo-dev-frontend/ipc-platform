@@ -34,10 +34,10 @@ export function InquiryFiltersBar({
 
   return (
     <div className={surfaceClass({ padding: "sm", className: "mt-3.5" })}>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <form
           onSubmit={onSubmitSearch}
-          className="flex min-w-0 gap-2 sm:col-span-2 md:col-span-3 xl:col-span-1"
+          className="flex min-w-0 gap-2 sm:col-span-2 md:col-span-3 2xl:col-span-1"
         >
           <div className="relative min-w-0 flex-1" role="search">
             <FiSearch
@@ -48,7 +48,7 @@ export function InquiryFiltersBar({
               type="search"
               value={searchInput}
               onChange={(event) => onSearchInputChange(event.target.value)}
-              placeholder="Buscar por nombre, correo, teléfono o mensaje…"
+              placeholder="Buscar nombre, correo, teléfono…"
               aria-label="Buscar consultas"
               maxLength={100}
               disabled={disabled}

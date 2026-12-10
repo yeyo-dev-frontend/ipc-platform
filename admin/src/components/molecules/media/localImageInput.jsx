@@ -93,16 +93,21 @@ export function LocalImageInput({
         }`}
       />
       <div className="space-y-1">
-        <Paragraph
-          size="sm"
-          variant="ink"
-          weight="semibold"
-          text={
-            dragging
-              ? "Suelta la imagen aquí"
-              : "Arrastra una imagen aquí, pega con Ctrl+V o selecciónala"
-          }
-        />
+        {/* En pantallas táctiles no se arrastra ni se pega con Ctrl+V. */}
+        <Paragraph size="sm" variant="ink" weight="semibold">
+          {dragging ? (
+            "Suelta la imagen aquí"
+          ) : (
+            <>
+              <span className="pointer-coarse:hidden">
+                Arrastra una imagen aquí, pega con Ctrl+V o selecciónala
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                Elige una foto de tu galería o tómala con la cámara
+              </span>
+            </>
+          )}
+        </Paragraph>
         <Paragraph
           size="small"
           className="text-muted"

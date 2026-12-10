@@ -90,6 +90,7 @@ export const WORKSPACE_AREAS = [
     Icon: FiCalendar,
     title: "Eventos",
     description: "Crea borradores y publica actividades en la agenda del IPC.",
+    shortcut: { label: "Crear evento", to: "/eventos/nuevo" },
     roles: ["admin", "events"],
     scopeLabel: "Área Eventos",
     scopeVariant: "neutral",

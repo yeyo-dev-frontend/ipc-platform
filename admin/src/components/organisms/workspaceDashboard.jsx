@@ -39,7 +39,7 @@ export function WorkspaceDashboard({ admin }) {
                 </div>
               )}
 
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
                 {group.areas.map(
                   ({
                     slug,
@@ -50,6 +50,7 @@ export function WorkspaceDashboard({ admin }) {
                     pending,
                     scopeLabel,
                     scopeVariant,
+                    shortcut,
                   }) => (
                     <AreaCard
                       key={slug}
@@ -60,6 +61,7 @@ export function WorkspaceDashboard({ admin }) {
                       pending={pending}
                       scopeLabel={isAdmin ? scopeLabel : undefined}
                       scopeVariant={scopeVariant}
+                      shortcut={pending ? undefined : shortcut}
                     />
                   ),
                 )}

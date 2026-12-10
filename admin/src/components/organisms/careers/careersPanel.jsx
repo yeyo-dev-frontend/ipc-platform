@@ -46,7 +46,7 @@ export function CareersPanel() {
         </div>
         {manager.catalog?.counts && (
           <Badge
-            variant="success"
+            variant={manager.catalog.counts.all > 0 && manager.catalog.counts.published === manager.catalog.counts.all ? "success" : "neutral"}
             text={`${manager.catalog.counts.published} de ${manager.catalog.counts.all} publicadas`}
           />
         )}

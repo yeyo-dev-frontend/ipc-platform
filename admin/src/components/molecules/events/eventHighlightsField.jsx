@@ -19,6 +19,7 @@ export function EventHighlightsField({
         items={items}
         maxItems={EVENT_HIGHLIGHTS_MAX}
         fieldPrefix="highlights"
+        addLabel="Añadir punto"
         fieldErrors={{}}
         disabled={disabled}
         onChange={onChange}
@@ -27,7 +28,7 @@ export function EventHighlightsField({
         size="sm"
         text={
           items.length < EVENT_HIGHLIGHTS_MAX
-            ? "Pulsa Enter al final de un punto para añadir otro."
+            ? "También puedes pulsar Enter al final de un punto para añadir otro."
             : "Ya tienes los cuatro puntos posibles."
         }
       />

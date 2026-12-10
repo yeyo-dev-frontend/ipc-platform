@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiMonitor, FiSmartphone } from "react-icons/fi";
+import { FiArrowDown, FiArrowUp, FiMonitor, FiSmartphone } from "react-icons/fi";
 import { useAreaCrumb } from "../../../context/areaCrumbContext";
 import { getEvent } from "../../../services/events";
 import { Button } from "../../atoms/button";
@@ -57,8 +57,22 @@ export function EventEditor({ eventId, onSaved, onCancel }) {
     );
   }
 
+  // En pantallas sin columna lateral la vista previa queda al final: un
+  // atajo lleva a ella y otro devuelve al formulario.
+  const jumpTo = (id) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   return (
     <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)]">
+      <Button
+        variant="secondary"
+        size="sm"
+        className="justify-self-start xl:hidden"
+        onClick={() => jumpTo("event-preview")}
+      >
+        <FiArrowDown aria-hidden="true" />
+        Ver cómo quedará en la web
+      </Button>
       <EventForm
         key={event?.id ?? "new"}
         event={event}
@@ -67,8 +81,9 @@ export function EventEditor({ eventId, onSaved, onCancel }) {
         onValuesChange={setValues}
       />
       <aside
+        id="event-preview"
         aria-labelledby="event-preview-heading"
-        className="space-y-3 rounded-xl border border-line bg-card p-4 sm:p-5 xl:sticky xl:top-6"
+        className="space-y-3 rounded-xl border border-line bg-card p-4 sm:p-5 xl:sticky xl:top-6 xl:max-h-[calc(100svh-3rem)] xl:overflow-y-auto"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -92,6 +107,15 @@ export function EventEditor({ eventId, onSaved, onCancel }) {
           </div>
         </div>
         <EventPreview values={values} device={device} />
+        <Button
+          variant="link"
+          size="sm"
+          className="xl:hidden"
+          onClick={() => jumpTo("event-form")}
+        >
+          <FiArrowUp aria-hidden="true" />
+          Volver al formulario
+        </Button>
       </aside>
     </div>
   );
