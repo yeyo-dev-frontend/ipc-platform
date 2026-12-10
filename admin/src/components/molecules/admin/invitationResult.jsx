@@ -12,9 +12,10 @@ import { Title } from "../../atoms/titles";
 
 export function InvitationResult({ invitation }) {
   const intro = invitation.reactivated ? "Cuenta reactivada para" : "Cuenta creada para";
-  const [visible, setVisible] = useState(true);
+  const { admin, activationToken, emailSent } = invitation;
+  // Con el correo enviado, el código queda oculto: solo es un respaldo por si no llega.
+  const [visible, setVisible] = useState(!emailSent);
   const [copied, setCopied] = useState(false);
-  const { admin, activationToken } = invitation;
 
   async function copyCode() {
     if (await copyText(activationToken)) {
@@ -29,7 +30,14 @@ export function InvitationResult({ invitation }) {
       role="status"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <Title level="h3" text="Código de activación emitido" />
+        <Title
+          level="h3"
+          text={
+            emailSent
+              ? "Invitación enviada por correo"
+              : "Código de activación emitido"
+          }
+        />
         <Badge variant="warning" text="Pendiente de activación · 24 h" />
       </div>
       <Paragraph>
@@ -47,8 +55,10 @@ export function InvitationResult({ invitation }) {
           weight="bold"
           text={ROLE_LABELS[admin.role]}
         />
-        . Comparte este código por un canal privado tras verificar su
-        identidad; vence en 24 horas y solo se muestra esta vez.
+        .{" "}
+        {emailSent
+          ? "Le enviamos un enlace de activación a su correo; la cuenta solo se activará si lo abre, así que también confirma que el correo es real. Si no le llega (revisa spam), comparte el código de respaldo por un canal privado. Vence en 24 horas y solo se muestra esta vez."
+          : "No se pudo enviar el correo. Comparte este código por un canal privado tras verificar su identidad; vence en 24 horas y solo se muestra esta vez."}
       </Paragraph>
       {visible && (
         <div className="my-4.5 flex items-center justify-between gap-3 rounded-lg border border-line bg-soft p-3.5">
@@ -79,7 +89,8 @@ export function InvitationResult({ invitation }) {
             </>
           ) : (
             <>
-              <FiEye aria-hidden="true" /> Mostrar código
+              <FiEye aria-hidden="true" />{" "}
+              {emailSent ? "Mostrar código de respaldo" : "Mostrar código"}
             </>
           )}
         </Button>

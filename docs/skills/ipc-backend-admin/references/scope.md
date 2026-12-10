@@ -52,7 +52,9 @@ Todo el contenido institucional editable: inicio/banners, carreras, equipo/docen
 
 Bandeja, estados, notas internas, filtros/exportación y atención por canales externos. Persistencia es fuente de verdad.
 
-**Decisión del 8 de diciembre de 2026: V1 sale sin correo automático.** Las consultas se responden desde el panel con WhatsApp y Gmail web (enlaces con mensaje sugerido); las invitaciones y la recuperación asistida se entregan por enlace que copia el administrador. Se retiró la carpeta vacía `backend/src/infrastructure/mail/`. Un envío automático (avisos de consultas nuevas, invitaciones) queda para una versión posterior y requiere dominio, correo institucional, SPF/DKIM y proveedor SMTP.
+**Actualización del 10 de diciembre de 2026:** se habilita el correo de cuentas (invitación, reenvío, reactivación, recuperación y aviso de contraseña cambiada) mediante SMTP genérico, con el código manual como respaldo; ver `docs/BACKEND_ADMIN.md`. También se envían los avisos de consultas nuevas al equipo y los correos de seguimiento a quien consulta (recibida, en seguimiento, resuelta).
+
+**Decisión del 8 de diciembre de 2026 (sustituida en parte): V1 sale sin correo automático.** Las consultas se responden desde el panel con WhatsApp y Gmail web (enlaces con mensaje sugerido); las invitaciones y la recuperación asistida se entregan por enlace que copia el administrador. Se retiró la carpeta vacía `backend/src/infrastructure/mail/`. Un envío automático (avisos de consultas nuevas, invitaciones) queda para una versión posterior y requiere dominio, correo institucional, SPF/DKIM y proveedor SMTP.
 
 Recomendado: new, in_progress, resolved, archived. Responsable opcional, sin asignación inicial; admin asigna a admisión o a sí mismo. Admisión puede tomar consultas libres con operación atómica; no implementar reparto automático complejo para uno o dos operadores.
 

@@ -5,8 +5,10 @@ import { createDatabase } from "../src/infrastructure/database/prisma.js";
 import { createAuthRepository } from "../src/modules/auth/authRepository.js";
 import { createInvitationService } from "../src/modules/auth/invitationService.js";
 import { registerSchema, reissueSchema } from "../src/modules/auth/authSchema.js";
+import { createMailer } from "../src/infrastructure/mail/mailer.js";
 
-const db = createDatabase(loadConfig().databaseUrl);
+const config = loadConfig();
+const db = createDatabase(config.databaseUrl);
 const terminal = createInterface({ input: stdin, output: stdout });
 try {
   const reissue = process.argv[2] === "--reissue";
@@ -17,17 +19,25 @@ try {
   const data = reissue
     ? reissueSchema.parse({ email })
     : registerSchema.parse({ name, email, role: "admin" });
-  const service = await createInvitationService(createAuthRepository(db));
+  const service = createInvitationService(createAuthRepository(db), {
+    mailer: createMailer(config),
+    origin: config.origin,
+  });
   const result = reissue ? await service.reissue(data.email) : await service.bootstrap(data);
   console.log(
     reissue
       ? "Nuevo código de activación emitido; los anteriores dejan de servir."
       : `Cuenta de administración creada para ${data.email}.`,
   );
+  if (result.emailSent) console.log(`Se envió el enlace de activación a ${data.email}.`);
   console.log(
-    "Actívala en el panel (/admin → «Activar cuenta con código») dentro de 24 horas: ahí se elige la contraseña y se configura el autenticador.",
+    "Actívala en el panel (/admin → «Activar cuenta» o el enlace del correo) dentro de 24 horas: ahí se elige la contraseña y se configura el autenticador.",
   );
-  console.log("Código privado de un solo uso (no guardarlo en Git ni compartir capturas):");
+  console.log(
+    result.emailSent
+      ? "Código de respaldo por si el correo no llega (no guardarlo en Git ni compartir capturas):"
+      : "Código privado de un solo uso (no guardarlo en Git ni compartir capturas):",
+  );
   console.log(result.activationToken);
 } catch (error) {
   console.error(

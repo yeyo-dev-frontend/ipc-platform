@@ -36,7 +36,16 @@ function parseListQuery(c) {
 
 const assertInquiryId = (c) => assertUuidParam(c, "id", missingInquiry);
 
-export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
+const disabledNotifier = { created: async () => {}, statusChanged: async () => {} };
+
+// previousStatus solo sirve para decidir el correo; no forma parte de la respuesta.
+async function withStatusEmail(notifier, pending) {
+  const { previousStatus, ...inquiry } = await pending;
+  await notifier.statusChanged(inquiry, previousStatus);
+  return inquiry;
+}
+
+export function createPublicInquiryRoutes(inquiries, auth, clientIp, notifier = disabledNotifier) {
   const routes = new Hono();
   routes.post("/", noStore, ...jsonBody(), async (c) => {
     const ip = clientIp(c);
@@ -58,6 +67,8 @@ export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
         keyHash,
         c.get("requestId"),
       );
+      // En segundo plano: el formulario responde sin esperar al servicio de correo.
+      if (!duplicate) void notifier.created({ ...input, ...inquiry });
       return c.json(
         { data: duplicate ? { ...inquiry, duplicate: true } : inquiry },
         duplicate ? 200 : 201,
@@ -73,7 +84,7 @@ export function createPublicInquiryRoutes(inquiries, auth, clientIp) {
   return routes;
 }
 
-export function createAdminInquiryRoutes(inquiries, auth, config) {
+export function createAdminInquiryRoutes(inquiries, auth, config, notifier = disabledNotifier) {
   const routes = new Hono();
   routes.use(
     "*",
@@ -111,30 +122,39 @@ export function createAdminInquiryRoutes(inquiries, auth, config) {
     const id = assertInquiryId(c);
     const { version } = await readInput(c, inquiryVersionInput);
     return c.json({
-      data: await inquiries.claim(c.get("actor"), c.get("requestId"), id, version),
+      data: await withStatusEmail(
+        notifier,
+        inquiries.claim(c.get("actor"), c.get("requestId"), id, version),
+      ),
     });
   });
   routes.patch("/:id/assign", requireAdmin, requireCsrf, async (c) => {
     const id = assertInquiryId(c);
     const { version, assigneeId } = await readInput(c, inquiryAssignInput);
     return c.json({
-      data: await inquiries.assign(c.get("actor"), c.get("requestId"), id, version, assigneeId),
+      data: await withStatusEmail(
+        notifier,
+        inquiries.assign(c.get("actor"), c.get("requestId"), id, version, assigneeId),
+      ),
     });
   });
   routes.patch("/:id/status", requireCsrf, async (c) => {
     const id = assertInquiryId(c);
     const { version, status } = await readInput(c, inquiryStatusInput);
     return c.json({
-      data: await inquiries.updateStatus(c.get("actor"), c.get("requestId"), id, version, status),
+      data: await withStatusEmail(
+        notifier,
+        inquiries.updateStatus(c.get("actor"), c.get("requestId"), id, version, status),
+      ),
     });
   });
   routes.post("/:id/notes", requireCsrf, async (c) => {
     const id = assertInquiryId(c);
     const { body } = await readInput(c, inquiryNoteInput);
-    return c.json(
-      { data: await inquiries.addNote(c.get("actor"), c.get("requestId"), id, body) },
-      201,
-    );
+    const note = await inquiries.addNote(c.get("actor"), c.get("requestId"), id, body);
+    // La primera nota pasa una consulta nueva a «en seguimiento».
+    if (note.autoAdvanced) await notifier.statusChanged(await inquiries.get(id), "new");
+    return c.json({ data: note }, 201);
   });
 
   return routes;

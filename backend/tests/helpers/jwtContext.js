@@ -8,7 +8,7 @@ import { createAuthRepository } from "../../src/modules/auth/authRepository.js";
 import { createInvitationService } from "../../src/modules/auth/invitationService.js";
 import { createMfaCrypto, createTotp } from "../../src/modules/auth/mfaCrypto.js";
 
-export async function createJwtContext() {
+export async function createJwtContext({ mailer } = {}) {
   const url = new URL(process.env.TEST_DATABASE_URL);
   if (
     url.pathname !== "/ipc_backend_auth_test" ||
@@ -25,7 +25,7 @@ export async function createJwtContext() {
     jwtSecret: randomBytes(32).toString("hex"),
     mfaEncryptionKey: randomBytes(32).toString("hex"),
   };
-  const app = await createApp({ db, config, clientIp: () => "jwt-tests" });
+  const app = await createApp({ db, config, clientIp: () => "jwt-tests", mailer });
   await db.session.deleteMany();
   await db.activation.deleteMany();
   await db.auditLog.deleteMany();

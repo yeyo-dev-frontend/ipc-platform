@@ -120,12 +120,18 @@ export function AccountList({ revision, onIssued }) {
           resetMfa: fields.has("resetMfa"),
           identityVerified: fields.has("verified"),
         });
-        setRecovery({ id: target.id, token: result.token });
+        setRecovery({
+          id: target.id,
+          token: result.token,
+          emailSent: result.emailSent === true,
+        });
       } else if (action === "reactivate") {
         const invitation = await reactivateAccount(target.id, proof);
         replaceAccount(invitation.admin, { status: "pending" });
         setFeedback(
-          `Cuenta de ${target.name} reactivada. Entrega el código de activación que aparece abajo.`,
+          invitation.emailSent
+            ? `Cuenta de ${target.name} reactivada. Le enviamos un enlace de activación a ${target.email}.`
+            : `Cuenta de ${target.name} reactivada. No se pudo enviar el correo: entrega el código que aparece arriba.`,
         );
         onIssued?.({ ...invitation, reactivated: true });
       }
@@ -139,10 +145,9 @@ export function AccountList({ revision, onIssued }) {
 
   async function handleReissue(target) {
     const accepted = await confirm({
-      title: `¿Reenviar el código de activación a ${target.name}?`,
-      message:
-        "Se anulará el código anterior y se emitirá uno nuevo válido por 24 horas. Tendrás que entregárselo tú.",
-      confirmText: "Emitir código nuevo",
+      title: `¿Reenviar la activación a ${target.name}?`,
+      message: `Se anulará el enlace anterior y le enviaremos uno nuevo a ${target.email}, válido por 24 horas.`,
+      confirmText: "Enviar enlace nuevo",
     });
     if (!accepted) return;
     setActionError("");
@@ -151,7 +156,9 @@ export function AccountList({ revision, onIssued }) {
     try {
       const result = await reissueActivation(target.email);
       setFeedback(
-        `Código nuevo para ${target.name}. Entrégalo con los datos que aparecen arriba.`,
+        result.emailSent
+          ? `Enviamos un enlace de activación nuevo a ${target.email}.`
+          : `No se pudo enviar el correo a ${target.email}. Entrega el código nuevo que aparece arriba.`,
       );
       onIssued?.(result);
     } catch (failure) {
@@ -227,7 +234,7 @@ export function AccountList({ revision, onIssued }) {
               }}
               onSubmitAction={handleSubmitAction}
               onReissue={handleReissue}
-              recoveryToken={recovery?.id === account.id ? recovery.token : ""}
+              recovery={recovery?.id === account.id ? recovery : null}
               onCloseRecovery={() => setRecovery(null)}
             />
           ))}
