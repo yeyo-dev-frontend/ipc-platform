@@ -2,8 +2,11 @@ import { createResetTicket, generateRecoveryCodes } from "./recoveryCredentials.
 import { AppError } from "../../middleware/errors.js";
 import { digest, hashPassword, verifyPassword } from "./authCrypto.js";
 import { createMfaCrypto } from "./mfaCrypto.js";
+import { passwordChangedEmail, recoveryEmail } from "./accountEmails.js";
 
-export function createAccountRecoveryService(repository, config) {
+const disabledMailer = { send: async () => false };
+
+export function createAccountRecoveryService(repository, config, mailer = disabledMailer) {
   const crypto = createMfaCrypto(config.mfaEncryptionKey);
   async function verifyActor(actor, data) {
     await repository.limit(digest("security:" + actor.admin.id), 10, 15 * 60_000);
@@ -38,6 +41,7 @@ export function createAccountRecoveryService(repository, config) {
         await hashPassword(data.newPassword),
         requestId,
       );
+      await mailer.send(passwordChangedEmail({ admin: actor.admin }));
       return { changed: true };
     },
     async regenerateCodes(actor, data, requestId) {
@@ -49,15 +53,19 @@ export function createAccountRecoveryService(repository, config) {
     async issueRecovery(actor, data, requestId) {
       const proof = await verifyActor(actor, data);
       const { token, expiresAt, record } = createResetTicket(data.resetMfa);
-      await repository.issueRecovery(actor, proof, data.email, record, requestId);
-      return { token, expiresAt };
+      const admin = await repository.issueRecovery(actor, proof, data.email, record, requestId);
+      const emailSent = await mailer.send(
+        recoveryEmail({ admin, token, expiresAt, origin: config.origin, resetMfa: data.resetMfa }),
+      );
+      return { token, expiresAt, emailSent };
     },
     async redeemRecovery(data, requestId) {
-      await repository.redeemRecovery(
+      const admin = await repository.redeemRecovery(
         digest(data.token),
         await hashPassword(data.password),
         requestId,
       );
+      if (admin) await mailer.send(passwordChangedEmail({ admin }));
       return { recovered: true };
     },
   };

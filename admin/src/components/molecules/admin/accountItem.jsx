@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { surfaceClass } from "../../../helpers/surface";
 import { ROLE_LABELS } from "../../../data/workspaceAreas";
 import { accountStatus } from "../../../helpers/accountActions";
@@ -43,15 +44,15 @@ const ACTIONS = {
   },
   recovery: {
     region: "Ayudar a recuperar el acceso",
-    submit: "Emitir código de restablecimiento",
-    busy: "Emitiendo código…",
-    note: "Genera un código de un solo uso (15 minutos) para que la persona elija una contraseña nueva. Entrégalo solo por un canal privado verificado.",
+    submit: "Enviar enlace de recuperación",
+    busy: "Enviando…",
+    note: "Le enviaremos a su correo un enlace de un solo uso (15 minutos) para que elija una contraseña nueva. Si no le llega, verás un código de respaldo para entregarlo por un canal privado.",
   },
   reactivate: {
     region: "Reactivar cuenta",
-    submit: "Emitir código de reactivación",
+    submit: "Reactivar y enviar enlace",
     busy: "Reactivando…",
-    note: "Se emitirá un código de activación nuevo (24 h). La persona elegirá una contraseña nueva y volverá a configurar su autenticador.",
+    note: "Le enviaremos a su correo un enlace de activación nuevo (24 h). Elegirá una contraseña nueva y volverá a configurar su autenticador.",
   },
 };
 
@@ -66,7 +67,7 @@ export function AccountItem({
   onCancelAction,
   onSubmitAction,
   onReissue,
-  recoveryToken,
+  recovery,
   onCloseRecovery,
 }) {
   const status = accountStatus(account);
@@ -121,7 +122,7 @@ export function AccountItem({
                   },
                 status === "pending" && {
                   id: "reissue",
-                  label: "Reenviar código de activación",
+                  label: "Reenviar enlace de activación",
                   Icon: FiRefreshCw,
                   onSelect: () => onReissue(account),
                 },
@@ -179,7 +180,7 @@ export function AccountItem({
               <CheckboxField
                 name="verified"
                 required
-                label="Verifiqué su identidad con el registro institucional y tengo un canal privado para entregarle el código."
+                label="Verifiqué su identidad con el registro institucional (por ejemplo, por teléfono o en persona)."
                 disabled={submitting}
               />
             </>
@@ -206,22 +207,47 @@ export function AccountItem({
         </form>
       )}
 
-      {recoveryToken && (
-        <div className="grid gap-3 rounded-lg border border-success-light/30 bg-success/10 p-3 sm:max-w-md">
-          <Paragraph
-            size="small"
-            variant="ink"
-            text={`Entrega este código a ${account.name} por el canal privado verificado. Vence en 15 minutos.`}
-          />
-          <Code text={recoveryToken} />
-          <Button
-            variant="secondary"
-            size="small"
-            text="Ya lo entregué"
-            onClick={onCloseRecovery}
-          />
-        </div>
+      {recovery && (
+        <RecoveryResult
+          account={account}
+          recovery={recovery}
+          onClose={onCloseRecovery}
+        />
       )}
     </li>
+  );
+}
+
+// Con el correo enviado, el código queda oculto como respaldo por si no llega.
+function RecoveryResult({ account, recovery, onClose }) {
+  const [showCode, setShowCode] = useState(!recovery.emailSent);
+  return (
+    <div className="grid gap-3 rounded-lg border border-success-light/30 bg-success/10 p-3 sm:max-w-md">
+      <Paragraph
+        size="small"
+        variant="ink"
+        text={
+          recovery.emailSent
+            ? `Enviamos el enlace de recuperación a ${account.email}. Vence en 15 minutos.`
+            : `No se pudo enviar el correo. Entrega este código a ${account.name} por un canal privado verificado. Vence en 15 minutos.`
+        }
+      />
+      {showCode ? (
+        <Code text={recovery.token} />
+      ) : (
+        <Button
+          variant="link"
+          size="small"
+          text="No le llegó: mostrar código de respaldo"
+          onClick={() => setShowCode(true)}
+        />
+      )}
+      <Button
+        variant="secondary"
+        size="small"
+        text={recovery.emailSent && !showCode ? "Listo" : "Ya lo entregué"}
+        onClick={onClose}
+      />
+    </div>
   );
 }

@@ -9,14 +9,14 @@ const STATUS_LABELS = {
   archived: "Archivada",
 };
 
-const CAREER_LABELS = {
+export const CAREER_LABELS = {
   administracion: "Administración de Empresas",
   contabilidad: "Contabilidad",
   informatica: "Computación e Informática",
   idiomas: "Traducción de Idiomas",
 };
 
-const SHIFT_LABELS = {
+export const SHIFT_LABELS = {
   manana: "Mañana",
   tarde: "Tarde",
   noche: "Noche",

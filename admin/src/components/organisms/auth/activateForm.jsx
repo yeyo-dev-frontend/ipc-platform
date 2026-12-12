@@ -7,7 +7,12 @@ import { Field } from "../../molecules/field";
 import { PasswordField } from "../../molecules/passwordField";
 import { StatusBanner } from "../../molecules/statusBanner";
 
-export function ActivateForm({ onActivated, onBack, recovering = false }) {
+export function ActivateForm({
+  onActivated,
+  onBack,
+  recovering = false,
+  initialToken = "",
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -47,9 +52,11 @@ export function ActivateForm({ onActivated, onBack, recovering = false }) {
     <>
       <Paragraph
         text={
-          recovering
-            ? "Solicita un código de restablecimiento al responsable del IPC. Tras verificar tu identidad, te lo entregará por un canal privado."
-            : "Introduce el código de invitación de un solo uso y crea una contraseña de al menos 15 caracteres."
+          initialToken
+            ? "Abriste el enlace de tu correo. Crea una contraseña de al menos 15 caracteres."
+            : recovering
+              ? "Pide ayuda a la administración del IPC: te enviará a tu correo un enlace para elegir una contraseña nueva. Si te dieron un código, escríbelo aquí."
+              : "Abre el enlace que te llegó al correo o escribe aquí el código de activación, y crea una contraseña de al menos 15 caracteres."
         }
       />
       <form onSubmit={submit} aria-busy={busy} className="mt-8 grid grid-cols-1 gap-4.5">
@@ -63,6 +70,7 @@ export function ActivateForm({ onActivated, onBack, recovering = false }) {
           maxLength={43}
           autoComplete="off"
           spellCheck={false}
+          defaultValue={initialToken}
           required
           disabled={busy}
         />

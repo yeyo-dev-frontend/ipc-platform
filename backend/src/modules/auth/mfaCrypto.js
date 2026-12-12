@@ -3,7 +3,8 @@ import { Secret, TOTP } from "otpauth";
 
 export const createTotp = (secret, email = "") =>
   new TOTP({
-    issuer: "IPC",
+    // Nombre que muestran las apps de autenticación; Authy busca el logo por este nombre.
+    issuer: "Instituto Privado Celendín",
     label: email,
     algorithm: "SHA1",
     digits: 6,

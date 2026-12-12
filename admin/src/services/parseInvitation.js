@@ -1,5 +1,5 @@
 export function parseInvitation(data) {
-  const { admin, activationToken, expiresAt } = data ?? {};
+  const { admin, activationToken, expiresAt, emailSent } = data ?? {};
   if (
     !admin?.id ||
     !admin.name ||
@@ -13,5 +13,5 @@ export function parseInvitation(data) {
       "No se recibió un código de activación válido. Inténtalo de nuevo.",
     );
   }
-  return { admin, activationToken, expiresAt };
+  return { admin, activationToken, expiresAt, emailSent: emailSent === true };
 }
