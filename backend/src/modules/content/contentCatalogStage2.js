@@ -233,6 +233,10 @@ export const STAGE2_CONTENT_CATALOG = [
           text: "La finalidad prevista es atender la solicitud de información y contactar a la persona por teléfono acerca del examen y el proceso de admisión. Si no contesta, se podrá responder por correo electrónico. La ubicación se utilizará para evaluar alternativas de atención, como orientar sobre una inscripción virtual cuando esté disponible; no implica que esa modalidad esté garantizada.",
         },
         {
+          title: "Correos que te enviaremos",
+          text: "Si envías una consulta, recibirás en el correo que indiques un aviso de que la recibimos, otro cuando una persona de Admisión empiece a atenderla y otro cuando la demos por atendida. Son mensajes automáticos sobre tu consulta, no publicidad. Para enviarlos usamos Brevo, un proveedor externo de correo, que recibe solo tu nombre, tu correo y el texto del mensaje. Si no deseas recibirlos, indícalo en tu consulta o por el canal de privacidad.",
+        },
+        {
           title: "Dónde se guardarán",
           text: "Según lo previsto por la institución, la información se almacenará en su base de datos. Queda pendiente confirmar el nombre y registro del banco de datos, el plazo de conservación, las personas autorizadas para acceder, los proveedores que intervengan y si existen transferencias nacionales o internacionales. Esta propuesta no acredita que esas medidas estén implementadas.",
         },
