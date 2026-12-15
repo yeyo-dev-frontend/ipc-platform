@@ -7,6 +7,11 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=2" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- seo -->
+    <!-- El HTML pre-renderizado (seo/prerender.js) incluye el loader: se oculta si ya se
+         vio en esta sesión (misma clave que usePageLoader) o si no hay JavaScript. -->
+    <style>.loader-seen [data-page-loader]{display:none}</style>
+    <script>try{sessionStorage.getItem("ipc-loader-seen")&&document.documentElement.classList.add("loader-seen")}catch{}</script>
+    <noscript><style>[data-page-loader]{display:none}</style></noscript>
   </head>
   <body>
     <div id="root"></div>

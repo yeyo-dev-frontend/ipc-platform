@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
 import { titleReveal } from "../animations/animation";
 
+// `as` cambia solo la etiqueta (p. ej. el h1 de una página) y conserva el tamaño de `level`.
 function Title({
   level = 'h1',
+  as,
   size = 'default',
   children,
   text,
@@ -12,7 +14,7 @@ function Title({
   weight = 'normal',
   ...props
 }) {
-  const Tag = motion[level];
+  const Tag = motion[as || level];
 
   const variants = {
     default: 'text-black leading-[1.05]',

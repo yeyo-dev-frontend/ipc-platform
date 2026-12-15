@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite  ",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr --logLevel warn && node seo/prerender.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test tests/eventLifecycle.test.js tests/calendarChanges.test.js tests/submitContact.test.js tests/siteContent.test.js tests/pdfPageWindow.test.js tests/liveRefresh.test.js tests/seo.test.js tests/pagesSmoke.test.js --test-force-exit",
