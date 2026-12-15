@@ -17,7 +17,9 @@ const assertCampaignId = (c) => assertUuidParam(c, "id", missingCampaign);
 
 export function createPublicAdmissionRoutes(campaigns) {
   const routes = new Hono();
-  routes.get("/campaign", revalidate, async (c) => c.json({ data: await campaigns.getPublished() }));
+  routes.get("/campaign", revalidate, async (c) =>
+    c.json({ data: await campaigns.getPublished() }),
+  );
   return routes;
 }
 

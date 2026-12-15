@@ -38,7 +38,7 @@ export default defineConfig({
       output: {
         // Librerías en paquetes propios: se cachean aparte del código del sitio
         // y ningún paquete supera los 500 kB.
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             { name: 'pdfjs', test: /node_modules[\\/]pdfjs-dist/ },
             { name: 'react-pdf', test: /node_modules[\\/]react-pdf/ },
