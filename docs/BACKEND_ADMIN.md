@@ -212,7 +212,7 @@ Regla común: lo publicado sigue en la web mientras se edita; los cambios quedan
 
 - Cada lista de los editores de Contenido marca sus elementos frente a lo que muestra la web (versión publicada o, si nunca se publicó, contenido base): **Nuevo** (borde azul), **Modificado** (borde ámbar con «Deshacer»), **Cambió de posición** y **Se eliminará al publicar** (tarjeta tachada en su sitio con «Restaurar»). Arriba del editor, «Diferencias con la web» resume los cambios.
 - Solo en el cliente, sin cambios de API: los elementos no tienen id, así que `admin/src/helpers/contentChanges.js` los empareja por contenido (subsecuencia común de idénticos y, en cada tramo distinto, los más parecidos; un elemento vacío recién añadido nunca cuenta como edición de otro). `ContentLiveContext` lleva los datos de la web a los editores y `useListChanges` da el estado de cada índice; componentes en `molecules/content/itemChanges.jsx` y `contentChangesSummary.jsx`; estilos `[data-change]` en `index.css`.
-- Pruebas: `admin/tests/contentChanges.test.js`. Pendiente de la auditoría UX: confirmación de publicar con resumen (UX-A02) y unificar el botón de borrar (UX-A03).
+- Pruebas: `admin/tests/contentChanges.test.js`. La confirmación de publicar con resumen (UX-A02) y el botón de borrar único (UX-A03) se completaron después (commit `8829c6a`).
 
 ## Contenido institucional — Etapa 2 (6 bloques editoriales + fotos integradas) — 19 de noviembre de 2026
 
