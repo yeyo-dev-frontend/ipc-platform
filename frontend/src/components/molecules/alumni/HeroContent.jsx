@@ -31,6 +31,7 @@ function HeroContent () {
 
           <Title
             level="h2"
+            as="h1"
             weight="bold"
             variant="primary"
             text="Egresados que dejan Huella"

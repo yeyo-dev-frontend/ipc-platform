@@ -58,8 +58,8 @@ function headEntries(page, siteUrl) {
 function organizationJsonLd(siteUrl) {
   const url = absoluteUrl(siteUrl, "/")
   return {
-    "@context": "https://schema.org",
     "@type": "EducationalOrganization",
+    ...(url && { "@id": `${url}#organization` }),
     name: SITE_NAME,
     alternateName: "IPC",
     ...(url && { url, logo: absoluteUrl(siteUrl, "/icon-512.png") }),
@@ -70,6 +70,37 @@ function organizationJsonLd(siteUrl) {
       addressRegion: "Cajamarca",
       addressCountry: "PE",
     },
+  }
+}
+
+// Datos estructurados de schema.org. Inicio: la organización y el sitio (Google toma
+// de WebSite el nombre que muestra en los resultados). Resto: migas de pan, que
+// exigen URL absolutas y por eso solo se emiten con dominio conocido.
+function structuredData(page, siteUrl) {
+  const home = absoluteUrl(siteUrl, "/")
+  if (page.path === "/") {
+    const graph = [organizationJsonLd(siteUrl)]
+    if (home) {
+      graph.push({
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        url: home,
+        name: SITE_NAME,
+        alternateName: ["IPC", "IPC Celendín"],
+        inLanguage: "es-PE",
+        publisher: { "@id": `${home}#organization` },
+      })
+    }
+    return { "@context": "https://schema.org", "@graph": graph }
+  }
+  if (!page.path || !home) return null
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: home },
+      { "@type": "ListItem", position: 2, name: page.title, item: absoluteUrl(siteUrl, page.path) },
+    ],
   }
 }
 
@@ -88,9 +119,10 @@ function renderHead(page, siteUrl) {
     if (content) lines.push(`<meta ${attr}="${key}" content="${escapeHtml(content)}" />`)
   }
   if (canonical) lines.push(`<link rel="canonical" href="${escapeHtml(canonical)}" />`)
-  if (page.path === "/") {
+  const data = structuredData(page, siteUrl)
+  if (data) {
     // «<» escapado: el JSON no puede cerrar la etiqueta <script>.
-    const json = JSON.stringify(organizationJsonLd(siteUrl)).replaceAll("<", "\\u003c")
+    const json = JSON.stringify(data).replaceAll("<", "\\u003c")
     lines.push(`<script type="application/ld+json">${json}</script>`)
   }
   return [SEO_START, ...lines, SEO_END].join("\n    ")
@@ -104,4 +136,5 @@ export {
   normalizeSiteUrl,
   organizationJsonLd,
   renderHead,
+  structuredData,
 }

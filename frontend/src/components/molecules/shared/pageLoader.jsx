@@ -62,6 +62,7 @@ function PageLoader(options) {
       {visible && (
         <Motion.div
           key="page-loader"
+          data-page-loader=""
           role="status"
           aria-label="Cargando el sitio"
           exit={{ opacity: 0 }}

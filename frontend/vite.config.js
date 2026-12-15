@@ -33,8 +33,10 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // pdf.js (~600 kB) es un único módulo de terceros que no se puede partir; solo se
-    // descarga al abrir un PDF (visor con lazy()). El resto de paquetes queda < 500 kB.
+    // pdf.js (~600 kB) no se puede partir: va con react-pdf en el paquete del visor
+    // (lazy()), que solo se descarga al abrir un PDF. Sin grupo propio a propósito: un
+    // grupo arrastra también las dependencias que comparte con el sitio y la página principal
+    // acababa precargando los ~640 kB en cada visita. El resto de paquetes queda < 500 kB.
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
       output: {
@@ -42,8 +44,6 @@ export default defineConfig(({ mode }) => ({
         // y ningún paquete supera los 500 kB.
         codeSplitting: {
           groups: [
-            { name: 'pdfjs', test: /node_modules[\\/]pdfjs-dist/ },
-            { name: 'react-pdf', test: /node_modules[\\/]react-pdf/ },
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/ },
             { name: 'motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
             { name: 'icons', test: /node_modules[\\/]react-icons/ },

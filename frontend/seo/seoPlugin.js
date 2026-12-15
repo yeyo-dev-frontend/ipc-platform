@@ -52,12 +52,14 @@ function sitemapXml(siteUrl) {
 function seoPlugin({ siteUrl } = {}) {
   const origin = normalizeSiteUrl(siteUrl)
   let outDir = "dist"
+  let ssrBuild = false
 
   return {
     name: "ipc-seo",
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir)
-      if (config.command === "build" && !origin) {
+      ssrBuild = Boolean(config.build.ssr)
+      if (config.command === "build" && !ssrBuild && !origin) {
         config.logger.warn(
           "\n[ipc-seo] VITE_SITE_URL no está definido: se omiten canonical, og:url, og:image y sitemap.xml.",
         )
@@ -68,6 +70,7 @@ function seoPlugin({ siteUrl } = {}) {
       return html.replace(PLACEHOLDER, renderHead(HOME_PAGE, origin))
     },
     async writeBundle() {
+      if (ssrBuild) return
       const html = await readFile(path.join(outDir, "index.html"), "utf8")
       const write = async (file, content) => {
         await mkdir(path.dirname(path.join(outDir, file)), { recursive: true })

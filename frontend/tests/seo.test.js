@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises"
 import { test } from "node:test"
 
 import { NOT_FOUND_PAGE, PUBLIC_PAGES, pageMetaFor } from "../src/data/seo.js"
-import { headEntries, normalizeSiteUrl, renderHead } from "../src/helpers/seoHead.js"
+import { headEntries, normalizeSiteUrl, renderHead, structuredData } from "../src/helpers/seoHead.js"
+import { fileFor, injectApp } from "../seo/prerender.js"
 import { replaceHead, robotsTxt, sitemapXml } from "../seo/seoPlugin.js"
 
 const SITE = "https://www.ejemplo.edu.pe"
@@ -57,12 +58,38 @@ test("la página 404 no se indexa ni declara canonical", () => {
   assert.equal(entries.metas.find((meta) => meta.key === "robots").content, "noindex, follow")
 })
 
-test("renderHead escapa el contenido y solo Inicio lleva datos estructurados", () => {
+test("renderHead escapa el contenido", () => {
   const html = renderHead({ path: "/x", title: 'A "B" <C>', description: "d & e" }, SITE)
   assert.match(html, /<title>A &quot;B&quot; &lt;C&gt; \| Instituto Privado Celendín<\/title>/)
   assert.match(html, /content="d &amp; e"/)
-  assert.doesNotMatch(html, /ld\+json/)
-  assert.match(renderHead(pageMetaFor("/"), SITE), /"@type":"EducationalOrganization"/)
+  assert.match(html, /"name":"A \\"B\\" \\u003cC>"/)
+})
+
+test("datos estructurados: organización y sitio en Inicio, migas de pan en el resto", () => {
+  const home = structuredData(pageMetaFor("/"), SITE)
+  assert.deepEqual(home["@graph"].map((item) => item["@type"]), ["EducationalOrganization", "WebSite"])
+  assert.equal(home["@graph"][1].publisher["@id"], `${SITE}/#organization`)
+
+  const crumbs = structuredData(pageMetaFor("/career/accounting"), SITE)
+  assert.equal(crumbs["@type"], "BreadcrumbList")
+  assert.deepEqual(
+    crumbs.itemListElement.map((item) => [item.position, item.name, item.item]),
+    [[1, "Inicio", `${SITE}/`], [2, "Contabilidad", `${SITE}/career/accounting`]],
+  )
+
+  // Sin dominio: la organización sí (no exige URL), WebSite y migas de pan no.
+  assert.deepEqual(structuredData(pageMetaFor("/"), "")["@graph"].map((item) => item["@type"]), ["EducationalOrganization"])
+  assert.equal(structuredData(pageMetaFor("/events"), ""), null)
+  assert.equal(structuredData(NOT_FOUND_PAGE, SITE), null)
+})
+
+test("prerender: archivo por ruta e inserción del HTML de la app", () => {
+  assert.equal(fileFor("/"), "index.html")
+  assert.equal(fileFor("/career/accounting"), "career/accounting.html")
+  const page = '<body><div id="root"></div><script src="/a.js"></script></body>'
+  // «$&» no debe interpretarse como patrón de reemplazo.
+  assert.equal(injectApp(page, "<p>$& 1</p>"), '<body><div id="root"><p>$& 1</p></div><script src="/a.js"></script></body>')
+  assert.throws(() => injectApp("<body></body>", "<p></p>"))
 })
 
 test("replaceHead sustituye solo el bloque SEO", () => {
