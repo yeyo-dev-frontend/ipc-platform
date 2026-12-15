@@ -1,7 +1,11 @@
+import { Link } from "react-router-dom";
 import { twMerge } from "tailwind-merge";
 
+// Con `to` se renderiza como enlace interno (<a href>, rastreable por buscadores)
+// con los mismos estilos; sin él, como <button>.
 function Button({
   text,
+  to,
   onClick,
   className = '',
   type,
@@ -46,12 +50,19 @@ function Button({
     font-bold text-white transition hover:brightness-125`
   }
 
+  const classes = twMerge(variants[variant] || variants.default, className)
+
+  if (to) {
+    return (
+      <Link to={to} className={classes} onClick={onClick} {...props}>
+        {text || children}
+      </Link>
+    )
+  }
+
   return (
     <button
-      className={twMerge(
-        variants[variant] || variants.default,
-        className
-      )}
+      className={classes}
       onClick={onClick}
       type={type}
       disabled={disabled}

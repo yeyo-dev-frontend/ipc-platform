@@ -54,6 +54,7 @@ function HeroContent () {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Button
+              to="/#carreras"
               text="Conoce nuestras carreras"
               variant="danger"
               className="font-hani"

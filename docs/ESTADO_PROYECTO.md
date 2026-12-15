@@ -1,3 +1,11 @@
+## Revisión previa a producción del sitio público — 15 de diciembre de 2026
+
+- **Botones sin acción:** «Conoce nuestras carreras» (hero de Egresados) lleva a `/#carreras` y «Más información» (Inicio) a `/about-us`; se quitó «Contáctalo» de las tarjetas de egresados porque no existe forma de contactar a un egresado. El átomo `Button` acepta `to` y entonces se renderiza como `Link` (`<a href>`, rastreable) con los mismos estilos. `useScrollTop` respeta el ancla de la URL: espera hasta 3 s a que exista el elemento y se desplaza (la sección de carreras de Inicio tiene `id="carreras"` y `scroll-mt-28` por la cabecera fija).
+- **Teléfono:** el hero de Egresados mostraba `(+51) 987 654 321` escrito a mano; ahora usa `site.contact.phone` con `buildPhoneHref` (`helpers/siteContent.js`) y oculta el enlace si está vacío.
+- **Imágenes:** siete fotos base de Eventos y Vida estudiantil (2048–2560 px) pasan a 1920 px de ancho, WebP calidad 80: de 2,9 MB a 1,7 MB, sin diferencia visible a tamaño real. El hero de Eventos baja de 304 a 134 KB.
+- **Revisado sin cambios:** grafo de imports desde `main.jsx` sin módulos ni recursos sin usar (las fuentes se cargan desde `index.css`); sin enlaces `#` ni `console.log` en sitio y panel; todos los botones del panel tienen acción.
+- Verificado: `pnpm lint`, `pnpm test:frontend` (45/45), `pnpm build`; en Edge, `/#carreras` deja la sección a 110 px del borde, bajo la cabecera.
+
 ## SEO: contenido pre-renderizado, datos estructurados y visor PDF diferido — 15 de diciembre de 2026
 
 - **Pre-renderizado:** `pnpm build` hace además `vite build --ssr src/entry-server.jsx` y `node seo/prerender.js`, que escribe el HTML de la app dentro de `<div id="root">` en `index.html`, cada `<ruta>.html` y `404.html` (de 93 a 801 palabras por página). Google lo lee sin ejecutar JavaScript. `main.jsx` sigue con `createRoot` (no hidrata), así que sustituye ese HTML al arrancar. Los textos son los de respaldo: lo que llega de la API (contenido publicado, eventos) se pide en efectos y no está en el HTML hasta compilar de nuevo; Google ve la versión publicada al renderizar.
