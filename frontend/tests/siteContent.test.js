@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildPhoneHref,
   buildWhatsAppHref,
   resolveAboutIdentity,
   resolveAdmissionsFees,
@@ -355,4 +356,12 @@ test("hero y galerías usan fotos de Biblioteca, fotos base o el contenido base"
   assert.deepEqual(infra.categories, ["Aulas", "Patio"]);
   assert.equal(infra.spaces[0].image, "/lib.webp");
   assert.equal(infra.spaces[0].alt, "A");
+});
+
+test("buildPhoneHref arma el enlace tel: del teléfono del panel", () => {
+  assert.equal(buildPhoneHref("946 795 283"), "tel:+51946795283");
+  assert.equal(buildPhoneHref("51 946 795 283"), "tel:+51946795283");
+  assert.equal(buildPhoneHref("+51 946-795-283"), "tel:+51946795283");
+  assert.equal(buildPhoneHref(""), "");
+  assert.equal(buildPhoneHref(undefined), "");
 });
