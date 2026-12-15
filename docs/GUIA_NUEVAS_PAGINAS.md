@@ -72,7 +72,7 @@ function NuevaPagina({ title }) {
 export { NuevaPagina };
 ```
 
-Registrar la página en App.jsx y conectar las entradas necesarias del menú en desktopMenu.jsx; MobileMenu recibe ese mismo catálogo. Mantener los slugs actuales. Para navegación interna usar NavbarLink o Link de React Router con to.
+Registrar la página en App.jsx y conectar las entradas necesarias del menú en desktopMenu.jsx; MobileMenu recibe ese mismo catálogo. Añadir su título y descripción en `data/seo.js` (`PUBLIC_PAGES`): de ahí salen el `<head>`, su `<ruta>.html` al compilar y el `sitemap.xml`; `tests/seo.test.js` falla si falta. Mantener los slugs actuales. Para navegación interna usar NavbarLink o Link de React Router con to.
 
 MyTemplate acepta className y conserva classmame como alias compatible. Combina las clases con twMerge y usa overflow-x-clip por defecto. Comprobar el efecto sobre sticky y desbordes al cambiarlo.
 

@@ -7,12 +7,14 @@ import { Header } from "../organisms/navigation/header";
 import { TransitionPage } from "./transitionPage";
 
 import { useScrollTop } from "../../hooks/globals/useScrollTop";
+import { useRouteMeta } from "../../hooks/globals/useRouteMeta";
 import { Footer } from "../organisms/footer/footer";
 
 function MainLayout() {
   const location = useLocation();
 
   useScrollTop();
+  useRouteMeta();
 
   return (
     <div className="min-h-screen flex flex-col">
