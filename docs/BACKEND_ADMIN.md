@@ -15,7 +15,8 @@
 - **Pruebas:** `backend/tests/mail.test.js` y `backend/tests/accountEmails.test.js`; `admin/tests/accessLink.test.js`.
 - **Fase 2, consultas:** al llegar una consulta, la persona recibe «Recibimos tu consulta» y las cuentas activas de Administración y Admisión un aviso sin teléfono, correo ni mensaje (enlace a la bandeja). El primer paso de «nueva» a «en seguimiento» (tomar, asignar, cambiar estado o primera nota) envía «Tu consulta está en seguimiento»; pasar a «resuelta» envía «Gracias por contactarnos». Reabrir y archivar no envían nada. Código en `backend/src/modules/inquiries/inquiryEmails.js` e `inquiryNotifier.js`; el formulario público envía en segundo plano. Prueba: `backend/tests/inquiryEmails.test.js`.
 - **Fase 3, autenticador:** el emisor TOTP pasa de «IPC» a «Instituto Privado Celendín» (solo para autenticadores configurados desde ahora). Authy no lee logos del QR: busca la imagen por ese nombre, así que no se puede garantizar el logo; cada persona puede elegirlo a mano en Authy.
-- **Pendiente:** configurar el servicio de envío y SPF/DKIM del dominio `ipc.edu.pe`; mencionar los correos de seguimiento en la política de privacidad (`/privacy`).
+- **Privacidad (12 de diciembre):** el texto por defecto de `privacy.policy` (`contentCatalogStage2.js` y `siteContentStage2.js`) añade la sección «Correos que te enviaremos» (avisos de la consulta y uso de Brevo). Si `privacy.policy` ya estaba publicada en la base, el sitio sigue mostrando esa versión: hay que añadir la sección desde `/admin/contenido` y publicarla.
+- **Pendiente:** configurar el servicio de envío y SPF/DKIM del dominio `ipc.edu.pe`.
 
 ## Portada y galerías editables, sección Medios y cierre del correo — 8 de diciembre de 2026
 
