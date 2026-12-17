@@ -34,7 +34,9 @@
     "mfa:key": "pnpm --filter backend mfa:key",
     "dev:admin": "pnpm --filter admin dev",
     "build:admin": "pnpm --filter admin build",
-    "dev:": "node scripts/devTarget.js"
+    "dev:": "node scripts/devTarget.js",
+    "demo": "node scripts/demoTunnel.js",
+    "demo:build": "node scripts/demoTunnel.js --build"
   },
   "repository": {
     "type": "git",
