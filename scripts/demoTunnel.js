@@ -579,6 +579,7 @@ async function main() {
   let backendChild = null;
   let tunnelChild = null;
   let shuttingDown = false;
+  let publicReady = localOnly;
 
   const gateway = createGatewayServer({
     getBackendPort: () => activeBackendPort,
@@ -637,7 +638,7 @@ async function main() {
     if (tunnel) {
       console.log("Esperando confirmación de conexión y DNS del túnel...");
       await tunnel.waitRegistered(15000);
-      await waitPublicReady(publicOrigin, 15000);
+      publicReady = await waitPublicReady(publicOrigin, 15000);
     }
 
     backendChild.once("exit", (code, signal) => {
@@ -664,6 +665,21 @@ async function main() {
     console.log("------------------------------------------------------------");
     console.log("  Pulsa Ctrl+C cuando termines para apagar todo y desactivar el enlace.");
     console.log("============================================================\n");
+    if (!publicReady) {
+      console.warn(
+        "AVISO: el enlace público todavía no responde (Cloudflare aún no lo activa o falla su DNS).\n" +
+          "  El sitio local funciona. Espera sin reiniciar: se avisará aquí cuando el enlace abra.\n" +
+          "  Si en unos minutos no abre, prueba más tarde o con CLOUDFLARED_PROTOCOL=http2.\n",
+      );
+      void waitPublicReady(publicOrigin, 10 * 60 * 1000).then((ready) => {
+        if (shuttingDown) return;
+        console.log(
+          ready
+            ? `Enlace público activo: ${publicOrigin}`
+            : "El enlace público sigue sin responder tras 10 minutos. Reinicia el demo más tarde.",
+        );
+      });
+    }
   } catch (error) {
     console.error(`\nError al iniciar la demostración:\n${error.message}`);
     await shutdown(1);
