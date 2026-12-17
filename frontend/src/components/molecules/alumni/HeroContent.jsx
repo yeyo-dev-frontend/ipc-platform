@@ -4,8 +4,12 @@ import { Paragraph } from "../../atoms/paragraph"
 import { Title } from "../../atoms/titles"
 import { motion as Motion } from "motion/react"
 import { ctaReveal, paragraphReveal, staggerContainer } from "../../animations/animation"
+import { useSiteBlock } from "@/context/siteContent/siteContentContext"
+import { buildPhoneHref, resolveSiteContact } from "@/helpers/siteContent"
 
 function HeroContent () {
+  const contact = resolveSiteContact(useSiteBlock("site.contact"))
+  const phoneHref = buildPhoneHref(contact.phone)
   return(
     <div 
       className="relative z-30 flex h-full w-full items-center px-6 sm:px-10 lg:px-[6%]">
@@ -50,27 +54,30 @@ function HeroContent () {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Button
+              to="/#carreras"
               text="Conoce nuestras carreras"
               variant="danger"
               className="font-hani"
             />
 
-            <Motion.a
-              variants={ctaReveal}
-              href="tel:+51987654321"
-              className="
-                flex items-center gap-2
-                font-hani font-bold text-white
-                border-b-2 border-transparent
-                hover:border-orange
-                transition-colors duration-200
-              "
-            >
-              <span className="flex items-center justify-center size-9 rounded-full bg-white/10 border border-white/20">
-                <IoCallOutline className="size-4" />
-              </span>
-              (+51) 987 654 321
-            </Motion.a>
+            {phoneHref && (
+              <Motion.a
+                variants={ctaReveal}
+                href={phoneHref}
+                className="
+                  flex items-center gap-2
+                  font-hani font-bold text-white
+                  border-b-2 border-transparent
+                  hover:border-orange
+                  transition-colors duration-200
+                "
+              >
+                <span className="flex items-center justify-center size-9 rounded-full bg-white/10 border border-white/20">
+                  <IoCallOutline className="size-4" />
+                </span>
+                {contact.phone}
+              </Motion.a>
+            )}
           </div>
         </Motion.div>
       </div>

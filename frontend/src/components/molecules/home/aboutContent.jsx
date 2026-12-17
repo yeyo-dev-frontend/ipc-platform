@@ -40,8 +40,9 @@ function AboutContent({ title }) {
       </div>
 
       <Motion.div variants={paragraphReveal}>
-        <Button 
-          text='Mas información' 
+        <Button
+          to="/about-us"
+          text="Más información"
           variant="ternary" 
           className="animate-float"
         />

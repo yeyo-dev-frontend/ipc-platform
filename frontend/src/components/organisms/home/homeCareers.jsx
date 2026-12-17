@@ -14,7 +14,7 @@ function CareersSection() {
   const careers = mergeCareerCards(baseCareers, usePublishedCareers())
 
   return (
-    <section className="mx-auto bg-gray-300/30 rounded-xl w-[96%] md:max-w-8xl">
+    <section id="carreras" className="mx-auto scroll-mt-28 bg-gray-300/30 rounded-xl w-[96%] md:max-w-8xl">
       <div className="w-[90%] md:w-[90%] md:max-w-7xl mx-auto py-10">
 
         {/* HEADER: título a la izquierda, texto descriptivo a la derecha */}

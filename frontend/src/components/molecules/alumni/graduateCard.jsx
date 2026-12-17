@@ -43,19 +43,6 @@ function GraduateCard ({ name, description, year, photo, photoCrop, isHovered, o
           >
             Promoción {year}
           </span>
-
-          <button
-            type="button"
-            className="
-              rounded-full border border-orange
-              px-3 py-1.5
-              font-hani text-xs font-bold text-orange
-              transition-colors duration-200
-              hover:bg-orange hover:text-white
-            "
-          >
-            Contáctalo
-          </button>
         </div>
       </div>
     </div>

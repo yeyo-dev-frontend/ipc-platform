@@ -148,6 +148,16 @@ export function buildWhatsAppHref(number) {
   return digits ? `https://wa.me/${digits}` : "";
 }
 
+// Enlace tel: del teléfono del panel. Un número peruano de 9 dígitos recibe el +51;
+// si ya trae prefijo (51… o +…), se respeta.
+export function buildPhoneHref(phone) {
+  const raw = String(phone ?? "").trim();
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  if (raw.startsWith("+")) return `tel:+${digits}`;
+  return digits.length === 9 ? `tel:+51${digits}` : `tel:+${digits}`;
+}
+
 export function resolveAdmissionsFees(published) {
   const source =
     published && Array.isArray(published.items) && published.items.length > 0
