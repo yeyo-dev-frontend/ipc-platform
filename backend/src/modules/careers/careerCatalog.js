@@ -170,74 +170,7 @@ export const CAREER_CATALOG = [
             "Te preparas para desempeñarte en sectores financieros, empresas, emprendimientos y organizaciones que requieren información contable confiable.",
         },
       ],
-      curriculumCycles: [
-        {
-          title: "PRIMER CICLO",
-          courses: [
-            "Fundamentos de la Contabilidad",
-            "Matemática Básica",
-            "Introducción a la Administración",
-            "Tecnologías de la Información",
-            "Comunicación y Redacción",
-            "Ética y Responsabilidad Social",
-          ],
-        },
-        {
-          title: "SEGUNDO CICLO",
-          courses: [
-            "Contabilidad de Servicios",
-            "Estadística Aplicada",
-            "Microeconomía",
-            "Legislación Comercial",
-            "Informática Aplicada",
-            "Herramientas de Office",
-          ],
-        },
-        {
-          title: "TERCER CICLO",
-          courses: [
-            "Contabilidad Comercial",
-            "Costos y Presupuestos",
-            "Impuestos I",
-            "Análisis Financiero",
-            "Mercadeo y Ventas",
-            "Fundamentos de Auditoría",
-          ],
-        },
-        {
-          title: "CUARTO CICLO",
-          courses: [
-            "Contabilidad de Sociedades",
-            "Impuestos II",
-            "Finanzas Corporativas",
-            "Tributación Empresarial",
-            "Control Interno",
-            "Gestión de Proyectos",
-          ],
-        },
-        {
-          title: "QUINTO CICLO",
-          courses: [
-            "Auditoría Financiera",
-            "Contabilidad Gerencial",
-            "Presupuestos y Proyección",
-            "Riesgos y Seguros",
-            "Planeación Financiera",
-            "Investigación Aplicada",
-          ],
-        },
-        {
-          title: "SEXTO CICLO",
-          courses: [
-            "Seminario de Tesis",
-            "Práctica Profesional",
-            "Normas Internacionales",
-            "Gestión Estratégica",
-            "Análisis de Decisiones",
-            "Especialización Contable",
-          ],
-        },
-      ],
+      curriculumCycles: [],
     },
   },
   {

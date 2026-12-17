@@ -7,13 +7,17 @@ import { AccountingOverview } from "@/components/organisms/careers/accounting/ac
 import { AccountingValueProps } from "@/components/organisms/careers/accounting/accountingValueProps";
 import { AccountingCareerFields } from "@/components/organisms/careers/accounting/accountingCareerFields";
 import { AccountingLearning } from "@/components/organisms/careers/accounting/accountingLearning";
-import { AccountingCurriculum } from "@/components/organisms/careers/accounting/accountingCurriculum";
+import { CareerCurriculum } from "@/components/organisms/careers/shared/careerCurriculum";
 import { CareerDocuments } from "@/components/organisms/careers/shared/careerDocuments";
-import { usePublishedDocuments } from "@/context/siteContent/siteContentContext";
+import {
+  usePublishedCareer,
+  usePublishedDocuments,
+} from "@/context/siteContent/siteContentContext";
 
 function AccountingPage() {
   const { isOpen, openModal, closeModal } = useModal();
   const publishedDocs = usePublishedDocuments();
+  const publishedCareer = usePublishedCareer("accounting");
   const accountingOfficialDocs = [
     publishedDocs["accounting.study_plan"] && {
       id: "accounting-study-plan",
@@ -41,7 +45,7 @@ function AccountingPage() {
       <AccountingOverview />
       <AccountingValueProps />
       <AccountingLearning />
-      <AccountingCurriculum />
+      <CareerCurriculum id="accounting" career={publishedCareer} />
       {accountingOfficialDocs.length > 0 && (
         <CareerDocuments
           documents={accountingOfficialDocs}
