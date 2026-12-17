@@ -12,8 +12,11 @@ Actualizado: 29 de octubre de 2026. Ejecutar desde la raíz de ipc-platform, usa
 | pnpm dev:backend | Inicia backend con Nodemon |
 | pnpm dev:frontend | Inicia frontend con Vite |
 | pnpm --filter backend start | Inicia backend sin recarga automática |
-| pnpm build | Construye el frontend; el backend JS no requiere compilación |
+| pnpm build | Construye el frontend y el panel; el backend JS no requiere compilación |
 | pnpm build:frontend | Construye solo frontend |
+| pnpm demo | Levanta web pública, `/admin/` y backend en un enlace HTTPS temporal de Cloudflare Tunnel (sin cuenta ni hosting; `Ctrl+C` lo apaga al instante) |
+| pnpm demo:build | Recompila `frontend` y `admin` antes de abrir el enlace temporal de demostración |
+| pnpm demo -- --local | Levanta el mismo servidor unificado solo en local (`http://127.0.0.1:4173`) sin abrir túnel público |
 
 ## Prettier y ESLint
 
